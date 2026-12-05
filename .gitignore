@@ -19,9 +19,30 @@
 *.tar.gz
 *.rar
 
+# Gradle wrapper нужен для сборки в CI
+!gradle/wrapper/gradle-wrapper.jar
+
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
 
 # Kotlin Gradle plugin data, see https://kotlinlang.org/docs/whatsnew20.html#new-directory-for-kotlin-data-in-gradle-projects
 .kotlin/
+
+# Gradle и Android Studio
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.cxx/
+captures/
+
+# Ключи подписи: никогда не попадают в репозиторий (хранятся в секретах GitHub)
+*.jks
+*.keystore
+signing.keystore
+
+# Тестовые отчёты и артефакты сборки
+*.apk
+*.aab
