@@ -1,0 +1,54 @@
+build:
+  maxIssues: 0
+
+complexity:
+  LongMethod:
+    threshold: 80
+  LongParameterList:
+    functionThreshold: 8
+    constructorThreshold: 12
+    ignoreDefaultParameters: true
+  CyclomaticComplexMethod:
+    threshold: 20
+  TooManyFunctions:
+    thresholdInFiles: 20
+    thresholdInClasses: 20
+    thresholdInInterfaces: 15
+    thresholdInObjects: 20
+    thresholdInEnums: 15
+  NestedBlockDepth:
+    threshold: 5
+
+style:
+  MagicNumber:
+    ignoreNumbers: ['-1', '0', '1', '2', '60', '100', '1000', '3600']
+    ignoreEnums: true
+    ignoreAnnotation: true
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreConstantDeclaration: true
+  ReturnCount:
+    max: 4
+  ThrowsCount:
+    max: 3
+  UnusedPrivateMember:
+    active: true
+  MaxLineLength:
+    maxLineLength: 140
+  WildcardImport:
+    active: true
+  ForbiddenComment:
+    active: false
+
+naming:
+  FunctionNaming:
+    active: true
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: true
+    allowedExceptionNameRegex: '^(_|(ignore|expected).*)'
+  SwallowedException:
+    active: false
