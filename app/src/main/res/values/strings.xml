@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">QuizApp</string>
+
+  <!-- Заголовки экранов -->
+  <string name="title_tests">Тесты</string>
+  <string name="title_run">Прохождение теста</string>
+  <string name="title_result">Результат</string>
+  <string name="title_error">Ошибка</string>
+
+  <!-- Боковое меню -->
+  <string name="drawer_open">Открыть меню</string>
+  <string name="drawer_subtitle">Тестирование без интернета</string>
+  <string name="drawer_version">Версия %1$s</string>
+  <string name="menu_tests">Тесты</string>
+  <string name="menu_history">История (скоро)</string>
+  <string name="menu_help">Справка (скоро)</string>
+
+  <!-- Общие -->
+  <string name="action_cancel">Отмена</string>
+  <string name="action_retry">Повторить</string>
+
+  <!-- Список тестов -->
+  <string name="list_empty">Нет доступных тестов</string>
+  <string name="list_load_error">Не удалось загрузить список тестов</string>
+  <string name="test_meta">Вопросов: %1$d · Время: %2$s · Проходной балл: %3$d%%</string>
+  <string name="duration_hours_minutes">%1$d ч %2$d мин</string>
+  <string name="duration_minutes">%1$d мин</string>
+  <string name="test_corrupted_title">Тест повреждён</string>
+  <string name="test_corrupted_details">Файл: %1$s\n%2$s</string>
+  <string name="test_description_toggle">Описание. Нажмите, чтобы развернуть или свернуть</string>
+  <string name="start_title">Начать тест?</string>
+  <string name="start_message">На выполнение даётся %1$s</string>
+  <string name="start_confirm">Начать</string>
+
+  <!-- Прохождение теста -->
+  <string name="run_question_counter">Вопрос %1$d из %2$d</string>
+  <string name="run_hint_single">Выберите один ответ</string>
+  <string name="run_hint_multiple">Выберите все правильные ответы</string>
+  <string name="run_text_hint_default">Введите ответ</string>
+  <string name="run_clear_answer">Очистить ответ</string>
+  <string name="run_prev">Назад</string>
+  <string name="run_next">Далее</string>
+  <string name="run_finish">Завершить</string>
+  <string name="run_finish_test">Завершить тест</string>
+  <string name="run_timer_description">Осталось времени: %1$s</string>
+  <string name="run_numbers_description">Панель номеров вопросов</string>
+  <string name="number_label" translatable="false">%1$d</string>
+  <string name="number_answered">Вопрос %1$d, отвечен</string>
+  <string name="number_unanswered">Вопрос %1$d, не отвечен</string>
+  <string name="number_current_suffix">%1$s, текущий</string>
+  <string name="finish_title">Завершить тест?</string>
+  <string name="finish_message_all_answered">Изменить ответы будет нельзя</string>
+  <plurals name="finish_message_unanswered">
+    <item quantity="one">Без ответа %1$d вопрос. Завершить?</item>
+    <item quantity="few">Без ответа %1$d вопроса. Завершить?</item>
+    <item quantity="many">Без ответа %1$d вопросов. Завершить?</item>
+    <item quantity="other">Без ответа %1$d вопроса. Завершить?</item>
+  </plurals>
+  <string name="finish_confirm">Завершить</string>
+  <string name="abort_title">Прервать тест?</string>
+  <string name="abort_message">Ответы будут потеряны</string>
+  <string name="abort_confirm">Прервать</string>
+
+  <!-- Результат -->
+  <string name="result_passed">Тест сдан</string>
+  <string name="result_failed">Тест не сдан</string>
+  <string name="result_score">Результат: %1$d%% (порог %2$d%%)</string>
+  <string name="result_correct">Верно: %1$d</string>
+  <string name="result_incorrect">Неверно: %1$d</string>
+  <string name="result_unanswered">Без ответа: %1$d</string>
+  <string name="result_elapsed">Затраченное время: %1$s</string>
+  <string name="result_timed_out">Время истекло</string>
+  <string name="result_questions_title">Разбор вопросов</string>
+  <string name="result_to_list">К списку тестов</string>
+  <string name="result_retry">Пройти ещё раз</string>
+  <string name="result_item_title">Вопрос %1$d</string>
+  <string name="status_correct">Верно</string>
+  <string name="status_incorrect">Неверно</string>
+  <string name="status_unanswered">Без ответа</string>
+  <string name="result_your_answer">Ваш ответ</string>
+  <string name="result_correct_answer">Правильный ответ</string>
+  <string name="result_explanation">Пояснение</string>
+  <string name="result_no_answer">нет ответа</string>
+  <string name="result_details_format">%1$s: %2$s</string>
+  <string name="result_expand">Показать разбор</string>
+  <string name="result_collapse">Скрыть разбор</string>
+
+  <!-- Экран ошибки -->
+  <string name="error_title">Что-то пошло не так</string>
+  <string name="error_generic">Не удалось выполнить операцию. Попробуйте ещё раз.</string>
+  <string name="error_to_list">К списку тестов</string>
+
+  <!-- Ошибки в файлах тестов -->
+  <string name="error_location_question">Вопрос %1$d</string>
+  <string name="error_location_question_option">Вопрос %1$d, вариант %2$d</string>
+  <string name="error_location_format">%1$s: %2$s</string>
+  <string name="error_read">Не удалось прочитать файл</string>
+  <string name="error_file_too_large">Файл больше 5 МБ</string>
+  <string name="error_invalid_encoding">Файл не в кодировке UTF-8</string>
+  <string name="error_invalid_json">Некорректный JSON</string>
+  <string name="error_missing_field">Не задано поле «%1$s»</string>
+  <string name="error_wrong_type">Неверный тип значения поля «%1$s»</string>
+  <string name="error_empty_value">Поле «%1$s» не должно быть пустым</string>
+  <string name="error_out_of_range">Значение поля «%1$s» вне допустимого диапазона (%2$s)</string>
+  <string name="error_unsupported_version">Неподдерживаемая версия формата: %1$s</string>
+  <string name="error_duplicate_id">Идентификатор теста уже используется в файле %1$s</string>
+  <string name="error_both_types">Заданы одновременно варианты ответа и допустимые ответы</string>
+  <string name="error_no_type">Не заданы ни варианты ответа, ни допустимые ответы</string>
+  <string name="error_too_few_options">Нужно не менее двух вариантов ответа</string>
+  <string name="error_no_correct_option">Нет ни одного правильного варианта</string>
+  <string name="error_accepted_answers_empty">Нет ни одного допустимого ответа</string>
+</resources>
