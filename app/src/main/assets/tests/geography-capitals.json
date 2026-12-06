@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../../schema/test.schema.json",
+  "schemaVersion": 1,
+  "id": "geography-capitals",
+  "title": "География: столицы",
+  "description": "Короткий тест на знание столиц. Ответы со свободным вводом принимаются без учёта регистра, лишних пробелов и разницы между «е» и «ё».",
+  "timeLimitSeconds": 300,
+  "passPercent": 70,
+  "order": 20,
+  "showCorrectAnswers": false,
+  "questions": [
+    {
+      "text": "Столица России",
+      "placeholder": "Введите название города",
+      "acceptedAnswers": ["Москва"]
+    },
+    {
+      "text": "Столица Франции",
+      "options": [
+        { "text": "Париж", "isCorrect": true },
+        { "text": "Лион" },
+        { "text": "Марсель" }
+      ]
+    },
+    {
+      "text": "Выберите города, которые являются столицами государств",
+      "options": [
+        { "text": "Берлин", "isCorrect": true },
+        { "text": "Мадрид", "isCorrect": true },
+        { "text": "Барселона" },
+        { "text": "Милан" }
+      ]
+    },
+    {
+      "text": "Столица Японии",
+      "placeholder": "Введите название города",
+      "acceptedAnswers": ["Токио", "Tokyo"]
+    }
+  ]
+}

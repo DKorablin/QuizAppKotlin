@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../schema/test.schema.json",
+  "schemaVersion": 1,
+  "id": "kotlin-basics",
+  "title": "Kotlin: основы языка",
+  "description": "Проверка базовых знаний языка Kotlin: переменные, null-безопасность, коллекции и функции.",
+  "timeLimitSeconds": 600,
+  "passPercent": 60,
+  "order": 10,
+  "shuffleQuestions": true,
+  "shuffleOptions": true,
+  "showCorrectAnswers": true,
+  "questions": [
+    {
+      "text": "Каким ключевым словом объявляется неизменяемая переменная?",
+      "options": [
+        { "text": "val", "isCorrect": true },
+        { "text": "var" },
+        { "text": "let" },
+        { "text": "const var" }
+      ],
+      "explanation": "val объявляет переменную только для чтения, var — изменяемую."
+    },
+    {
+      "text": "Какие из перечисленных типов являются коллекциями Kotlin?",
+      "options": [
+        { "text": "List", "isCorrect": true },
+        { "text": "Set", "isCorrect": true },
+        { "text": "Map", "isCorrect": true },
+        { "text": "Int" }
+      ]
+    },
+    {
+      "text": "Как называется оператор безопасного вызова для nullable-значений? Введите символы.",
+      "placeholder": "Например, !!",
+      "acceptedAnswers": ["?.", "?"],
+      "explanation": "Оператор ?. вызывает метод, только если объект не равен null."
+    },
+    {
+      "text": "Какой функцией на коллекции можно оставить только элементы, удовлетворяющие условию?",
+      "options": [
+        { "text": "filter", "isCorrect": true },
+        { "text": "map" },
+        { "text": "fold" }
+      ]
+    },
+    {
+      "text": "Какое ключевое слово используется для объявления функции?",
+      "placeholder": "Одно слово",
+      "acceptedAnswers": ["fun"],
+      "caseSensitive": true,
+      "explanation": "Функции в Kotlin объявляются через fun. Регистр важен."
+    },
+    {
+      "text": "Что делает оператор !! ?",
+      "options": [
+        { "text": "Утверждает, что значение не null, и бросает исключение, если это не так", "isCorrect": true },
+        { "text": "Проверяет значение на null и возвращает false" },
+        { "text": "Удаляет значение из памяти" }
+      ]
+    }
+  ]
+}
