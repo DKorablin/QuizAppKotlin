@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:id="@+id/nav_graph"
+  app:startDestination="@id/testsFragment">
+
+  <!-- Общий переход на экран ошибки (NFR-4): из любого экрана, возврат ведёт к списку тестов. -->
+  <action
+    android:id="@+id/action_global_error"
+    app:destination="@id/errorFragment"
+    app:popUpTo="@id/testsFragment" />
+
+  <fragment
+    android:id="@+id/testsFragment"
+    android:name="com.dkorablin.quizapp.ui.list.TestListFragment"
+    android:label="@string/title_tests">
+    <action
+      android:id="@+id/action_tests_to_run"
+      app:destination="@id/runFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/runFragment"
+    android:name="com.dkorablin.quizapp.ui.run.TestRunFragment"
+    android:label="@string/title_run">
+    <!-- С экрана результата вернуться к тесту нельзя: экран теста убирается из стека (FR-25). -->
+    <action
+      android:id="@+id/action_run_to_result"
+      app:destination="@id/resultFragment"
+      app:popUpTo="@id/runFragment"
+      app:popUpToInclusive="true" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/resultFragment"
+    android:name="com.dkorablin.quizapp.ui.result.ResultFragment"
+    android:label="@string/title_result">
+    <action
+      android:id="@+id/action_result_to_run"
+      app:destination="@id/runFragment"
+      app:popUpTo="@id/resultFragment"
+      app:popUpToInclusive="true" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/errorFragment"
+    android:name="com.dkorablin.quizapp.ui.error.ErrorFragment"
+    android:label="@string/title_error">
+    <argument
+      android:name="message"
+      android:defaultValue=""
+      app:argType="string" />
+  </fragment>
+</navigation>
