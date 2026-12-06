@@ -1,0 +1,105 @@
+package com.dkorablin.quizapp.ui
+
+import android.os.Bundle
+import android.view.View
+import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.GravityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import androidx.drawerlayout.widget.DrawerLayout
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination
+import androidx.navigation.fragment.NavHostFragment
+import com.dkorablin.quizapp.BuildConfig
+import com.dkorablin.quizapp.R
+import com.dkorablin.quizapp.databinding.ActivityMainBinding
+
+/**
+ * Единственная Activity: контейнер для навигации между экранами и боковое меню.
+ *
+ * Меню доступно только на экране списка тестов. На экранах прохождения и результата оно закрыто,
+ * чтобы случайно не потерять сессию и не обойти правила кнопки «Назад» (FR-14, FR-25).
+ */
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var navController: NavController
+
+    private val drawerBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        applyWindowInsets()
+
+        val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
+        navController = navHost.navController
+
+        setupDrawer()
+        navController.addOnDestinationChangedListener { _, destination, _ -> onDestinationChanged(destination) }
+        onBackPressedDispatcher.addCallback(this, drawerBackCallback)
+    }
+
+    private fun applyWindowInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.contentRoot) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            view.updatePadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            insets
+        }
+    }
+
+    private fun setupDrawer() {
+        val header = binding.navigationView.getHeaderView(0)
+        header.findViewById<TextView>(R.id.tvDrawerVersion).text = getString(R.string.drawer_version, BuildConfig.VERSION_NAME)
+
+        binding.navigationView.setNavigationItemSelectedListener { item ->
+            // Пункты-заготовки отключены и сюда не попадают. Новый пункт добавляется веткой when.
+            when (item.itemId) {
+                R.id.testsFragment -> navController.popBackStack(R.id.testsFragment, false)
+            }
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+            true
+        }
+        binding.drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerOpened(drawerView: View) {
+                drawerBackCallback.isEnabled = true
+            }
+
+            override fun onDrawerClosed(drawerView: View) {
+                drawerBackCallback.isEnabled = false
+            }
+        })
+        binding.toolbar.setNavigationOnClickListener { binding.drawerLayout.openDrawer(GravityCompat.START) }
+    }
+
+    private fun onDestinationChanged(destination: NavDestination) {
+        val isList = destination.id == R.id.testsFragment
+        val isRun = destination.id == R.id.runFragment
+
+        binding.toolbar.title = destination.label
+        // На экране теста название и таймер показывает сам экран, поэтому панель скрыта и место отдано вопросу.
+        binding.toolbar.visibility = if (isRun) View.GONE else View.VISIBLE
+        if (isList) {
+            binding.toolbar.setNavigationIcon(R.drawable.ic_menu)
+            binding.toolbar.setNavigationContentDescription(R.string.drawer_open)
+        } else {
+            binding.toolbar.navigationIcon = null
+        }
+
+        binding.drawerLayout.closeDrawer(GravityCompat.START, false)
+        binding.drawerLayout.setDrawerLockMode(
+            if (isList) DrawerLayout.LOCK_MODE_UNLOCKED else DrawerLayout.LOCK_MODE_LOCKED_CLOSED
+        )
+    }
+}
