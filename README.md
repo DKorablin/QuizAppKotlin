@@ -125,9 +125,9 @@ GitHub Release не создаётся, чтобы не расходовать �
 {
   "$schema": "../../../../../schema/test.schema.json",
   "schemaVersion": 1,
-  "id": "safety-basics",
-  "title": "Основы охраны труда",
-  "description": "Вводный тест для новых сотрудников",
+  "id": "git-basics",
+  "title": "Git: основы",
+  "description": "Вводный тест по системе контроля версий",
   "timeLimitSeconds": 900,
   "passPercent": 70,
   "order": 10,
@@ -136,17 +136,17 @@ GitHub Release не создаётся, чтобы не расходовать �
   "showCorrectAnswers": true,
   "questions": [
     {
-      "text": "Какого цвета огнетушитель?",
+      "text": "Какая команда создаёт новую ветку и переключается на неё?",
       "options": [
-        { "text": "Красный", "isCorrect": true },
-        { "text": "Синий" }
+        { "text": "git checkout -b", "isCorrect": true },
+        { "text": "git branch -d" }
       ],
-      "explanation": "По ГОСТ корпус огнетушителя красный."
+      "explanation": "Флаг -b создаёт ветку при переключении."
     },
     {
-      "text": "Номер единой службы спасения",
-      "placeholder": "Введите номер",
-      "acceptedAnswers": ["112"],
+      "text": "Какая команда отправляет коммиты в удалённый репозиторий?",
+      "placeholder": "Введите команду",
+      "acceptedAnswers": ["git push"],
       "caseSensitive": false
     }
   ]
@@ -185,13 +185,13 @@ GitHub Release не создаётся, чтобы не расходовать �
 | --- | --- |
 | Верный и неверный ответ radioBox | `ScoringServiceTest` |
 | Частичный ответ checkBox даёт 0 | `ScoringServiceTest` |
-| « МОСКВА » совпадает с «москва», `ё`/`е`, `caseSensitive` | `AnswerNormalizerTest`, `ScoringServiceTest` |
+| « GIT PUSH » совпадает с «git push», `ё`/`е`, `caseSensitive` (в юнит-тестах ядра — синтетические данные) | `AnswerNormalizerTest`, `ScoringServiceTest` |
 | Результат ровно на пороге — «сдан» | `ScoringServiceTest` |
 | Истечение таймера, блокировка ответов, повторное завершение | `TestSessionTest`, `TestRunViewModelTest` |
 | Перемешивание не меняет проверку ответов | `TestSessionTest`, `ScoringServiceTest` |
 | Корректные и повреждённые файлы, дубликаты `id`, ошибки чтения | `TestParserTest`, `TestCatalogTest`, `TestListViewModelTest` |
 | Тест на 1000 вопросов открывается быстрее секунды | `LargeTestParsingTest` |
-| Переходы между экранами, поворот, «Назад», автоматическое завершение по времени | `QuizFlowTest` (Espresso, нужен эмулятор или устройство) |
+| Переходы между экранами, поворот, «Назад», автоматическое завершение по времени (на встроенном тесте «HTML: основы разметки») | `QuizFlowTest` (Espresso, нужен эмулятор или устройство) |
 | Release APK без `INTERNET`, размер до 10 МБ | `aapt2 dump permissions` и проверка размера в `release.yml` |
 
 Покрытие `:core` по Kover — выше 99% при пороге 80%.

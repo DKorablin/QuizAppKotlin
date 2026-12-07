@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../../../schema/test.schema.json",
+  "schemaVersion": 1,
+  "id": "cicd-actions",
+  "title": "CI/CD: GitHub Actions",
+  "description": "Проверка знаний CI/CD и GitHub Actions: структура workflow, триггеры, задания, секреты и артефакты.",
+  "timeLimitSeconds": 900,
+  "passPercent": 60,
+  "order": 50,
+  "shuffleQuestions": true,
+  "shuffleOptions": true,
+  "showCorrectAnswers": true,
+  "questions": [
+    {
+      "text": "В каком каталоге репозитория хранятся файлы workflow GitHub Actions?",
+      "placeholder": "Путь к каталогу",
+      "acceptedAnswers": [".github/workflows", ".github/workflows/", "/.github/workflows"],
+      "explanation": "Каждый workflow — это YAML-файл в каталоге .github/workflows."
+    },
+    {
+      "text": "Что означает аббревиатура CI в CI/CD?",
+      "options": [
+        { "text": "Continuous Integration — непрерывная интеграция", "isCorrect": true },
+        { "text": "Code Inspection — проверка кода вручную" },
+        { "text": "Container Image — образ контейнера" }
+      ],
+      "explanation": "CI — частая автоматическая сборка и проверка изменений. CD — непрерывная доставка (Delivery) или развёртывание (Deployment)."
+    },
+    {
+      "text": "Какие из перечисленных событий могут запускать workflow?",
+      "options": [
+        { "text": "push", "isCorrect": true },
+        { "text": "pull_request", "isCorrect": true },
+        { "text": "workflow_dispatch", "isCorrect": true },
+        { "text": "on_commit" }
+      ],
+      "explanation": "workflow_dispatch — запуск вручную, schedule — по расписанию (cron). Триггера on_commit не существует."
+    },
+    {
+      "text": "Какой ключ в YAML-файле workflow задаёт, на каком раннере выполняется задание (job)?",
+      "options": [
+        { "text": "runs-on", "isCorrect": true },
+        { "text": "executes" },
+        { "text": "platform" },
+        { "text": "agent" }
+      ],
+      "explanation": "Например, runs-on: ubuntu-latest."
+    },
+    {
+      "text": "Каким ключевым словом в шаге workflow подключается готовое действие (action), например actions/checkout@v4?",
+      "placeholder": "Название ключа",
+      "acceptedAnswers": ["uses"],
+      "caseSensitive": true,
+      "explanation": "uses подключает action, а run выполняет команду оболочки."
+    },
+    {
+      "text": "Где безопасно хранить пароли и токены для использования в workflow?",
+      "options": [
+        { "text": "В секретах репозитория (Settings → Secrets and variables → Actions)", "isCorrect": true },
+        { "text": "В файле workflow открытым текстом" },
+        { "text": "В файле README.md" },
+        { "text": "В имени ветки" }
+      ],
+      "explanation": "Значение секрета доступно через ${{ secrets.NAME }} и маскируется в логах."
+    },
+    {
+      "text": "Какое поле задания позволяет запускать его только после успешного завершения другого задания?",
+      "placeholder": "Название ключа",
+      "acceptedAnswers": ["needs"],
+      "caseSensitive": true,
+      "explanation": "needs задаёт зависимости между заданиями; по умолчанию задания выполняются параллельно."
+    },
+    {
+      "text": "Какое действие используется для передачи файлов (например, APK) между заданиями или для их скачивания после запуска?",
+      "options": [
+        { "text": "actions/upload-artifact", "isCorrect": true },
+        { "text": "actions/checkout" },
+        { "text": "actions/setup-java" }
+      ],
+      "explanation": "upload-artifact сохраняет файлы, download-artifact скачивает их в другом задании."
+    }
+  ]
+}

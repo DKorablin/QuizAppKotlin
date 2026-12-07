@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../schema/test.schema.json",
+  "schemaVersion": 1,
+  "id": "html-basics",
+  "title": "HTML: основы разметки",
+  "description": "Проверка базовых знаний HTML: теги, атрибуты, семантическая разметка, формы и структура документа. Тест состоит из вопросов трёх типов: с одним ответом, с несколькими ответами и со свободным вводом.",
+  "timeLimitSeconds": 600,
+  "passPercent": 60,
+  "order": 20,
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "showCorrectAnswers": true,
+  "questions": [
+    {
+      "text": "Какой тег используется для создания гиперссылки?",
+      "options": [
+        { "text": "<a>", "isCorrect": true },
+        { "text": "<link>" },
+        { "text": "<href>" },
+        { "text": "<url>" }
+      ],
+      "explanation": "Гиперссылка создаётся тегом <a> с атрибутом href. Тег <link> подключает внешние ресурсы (например, стили) и размещается в <head>."
+    },
+    {
+      "text": "Какие из перечисленных тегов относятся к семантической разметке HTML5?",
+      "options": [
+        { "text": "<article>", "isCorrect": true },
+        { "text": "<nav>", "isCorrect": true },
+        { "text": "<footer>", "isCorrect": true },
+        { "text": "<font>" }
+      ],
+      "explanation": "<article>, <nav> и <footer> описывают смысл блока. Тег <font> устарел и отвечает только за оформление."
+    },
+    {
+      "text": "Какой атрибут тега <img> задаёт альтернативный текст изображения?",
+      "placeholder": "Название атрибута",
+      "acceptedAnswers": ["alt"],
+      "explanation": "Атрибут alt нужен для доступности (скринридеры) и показывается, если картинка не загрузилась."
+    },
+    {
+      "text": "Какой тег задаёт самый важный заголовок страницы?",
+      "options": [
+        { "text": "<h1>", "isCorrect": true },
+        { "text": "<h6>" },
+        { "text": "<title>" },
+        { "text": "<header>" }
+      ],
+      "explanation": "<h1> — заголовок верхнего уровня. <title> задаёт название вкладки и находится в <head>."
+    },
+    {
+      "text": "Какое объявление должно стоять в самом начале HTML5-документа? Введите его полностью.",
+      "placeholder": "Объявление типа документа",
+      "acceptedAnswers": ["<!DOCTYPE html>", "!DOCTYPE html", "DOCTYPE html"],
+      "explanation": "<!DOCTYPE html> включает стандартный режим отрисовки в браузере."
+    },
+    {
+      "text": "Какой атрибут тега <input> задаёт тип поля (текст, пароль, флажок и т. д.)?",
+      "options": [
+        { "text": "type", "isCorrect": true },
+        { "text": "kind" },
+        { "text": "format" },
+        { "text": "mode" }
+      ],
+      "explanation": "Например, <input type=\"password\"> скрывает вводимые символы."
+    }
+  ]
+}

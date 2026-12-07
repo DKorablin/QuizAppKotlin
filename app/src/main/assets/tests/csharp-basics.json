@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../../../schema/test.schema.json",
+  "schemaVersion": 1,
+  "id": "csharp-basics",
+  "title": "C#: основы языка",
+  "description": "Проверка знаний C# и .NET: типы, null-безопасность, коллекции, LINQ и асинхронное программирование.",
+  "timeLimitSeconds": 900,
+  "passPercent": 60,
+  "order": 40,
+  "shuffleQuestions": true,
+  "shuffleOptions": true,
+  "showCorrectAnswers": true,
+  "questions": [
+    {
+      "text": "Какое ключевое слово используется для объявления класса, экземпляры которого нельзя создавать напрямую и который может содержать абстрактные члены?",
+      "options": [
+        { "text": "abstract", "isCorrect": true },
+        { "text": "sealed" },
+        { "text": "static" },
+        { "text": "virtual" }
+      ],
+      "explanation": "abstract-класс служит базой для наследников; sealed запрещает наследование."
+    },
+    {
+      "text": "Какие из перечисленных типов являются ссылочными в C#?",
+      "options": [
+        { "text": "string", "isCorrect": true },
+        { "text": "class", "isCorrect": true },
+        { "text": "object", "isCorrect": true },
+        { "text": "int" }
+      ],
+      "explanation": "int и другие примитивные числовые типы, а также struct и enum — типы-значения."
+    },
+    {
+      "text": "Какое ключевое слово используется для ожидания завершения Task в async-методе?",
+      "placeholder": "Одно слово",
+      "acceptedAnswers": ["await"],
+      "caseSensitive": true,
+      "explanation": "await освобождает поток на время ожидания; метод при этом должен быть помечен как async."
+    },
+    {
+      "text": "Каким модификатором помечается параметр, чтобы значение передавалось по ссылке и могло быть изменено внутри метода?",
+      "options": [
+        { "text": "ref", "isCorrect": true },
+        { "text": "readonly" },
+        { "text": "const" },
+        { "text": "this" }
+      ],
+      "explanation": "ref передаёт переменную по ссылке; out тоже передаёт по ссылке, но параметр должен быть присвоен внутри метода."
+    },
+    {
+      "text": "Как называется технология C# для запросов к коллекциям с методами Where, Select и OrderBy? Введите аббревиатуру.",
+      "placeholder": "Аббревиатура",
+      "acceptedAnswers": ["LINQ"],
+      "explanation": "LINQ (Language Integrated Query) — встроенный язык запросов к данным."
+    },
+    {
+      "text": "Что означает запись string? в проекте с включёнными nullable reference types?",
+      "options": [
+        { "text": "Строка может иметь значение null", "isCorrect": true },
+        { "text": "Строка всегда пустая" },
+        { "text": "Строка является необязательным параметром метода" }
+      ]
+    },
+    {
+      "text": "Какой интерфейс должен реализовать класс, чтобы его можно было использовать в блоке using для освобождения ресурсов?",
+      "placeholder": "Название интерфейса",
+      "acceptedAnswers": ["IDisposable"],
+      "explanation": "Блок using вызывает метод Dispose() интерфейса IDisposable при выходе из области видимости."
+    },
+    {
+      "text": "Какая коллекция хранит пары «ключ — значение» с быстрым поиском по ключу?",
+      "options": [
+        { "text": "Dictionary<TKey, TValue>", "isCorrect": true },
+        { "text": "List<T>" },
+        { "text": "Queue<T>" },
+        { "text": "Stack<T>" }
+      ]
+    }
+  ]
+}
