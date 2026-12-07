@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Боковое меню. Рабочий пункт один, остальные - заготовки для будущих экранов.
+  Чтобы добавить экран: пункт здесь, destination в res/navigation/nav_graph.xml и ветка в MainActivity.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+  <group android:checkableBehavior="single">
+    <item
+      android:id="@+id/testsFragment"
+      android:checked="true"
+      android:icon="@drawable/ic_list"
+      android:title="@string/menu_tests" />
+    <item
+      android:id="@+id/historyPlaceholder"
+      android:enabled="false"
+      android:icon="@drawable/ic_list"
+      android:title="@string/menu_history" />
+    <item
+      android:id="@+id/helpPlaceholder"
+      android:enabled="false"
+      android:icon="@drawable/ic_list"
+      android:title="@string/menu_help" />
+  </group>
+</menu>

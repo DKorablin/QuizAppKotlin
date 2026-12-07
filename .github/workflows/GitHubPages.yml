@@ -1,0 +1,126 @@
+name: Publish Release to GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Tag to publish (optional). If empty the latest release tag will be used.'
+        required: false
+  workflow_call:
+    inputs:
+      tag_name:
+        description: 'Tag to publish (optional). If empty the latest release tag will be used.'
+        required: false
+        type: string
+      artifact_name:
+        description: 'Name of a workflow artifact from the calling run to publish. If set, assets are taken from it instead of a GitHub Release.'
+        required: false
+        type: string
+    secrets:
+      DEPLOYMENT_TOKEN:
+        required: true
+        description: 'PAT with repo access to DKorablin/DKorablin.github.io for pushing release assets'
+
+env:
+  RawSolutionName: ${{ github.event.repository.name }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Prepare dash-safe repo name
+        run: echo "SolutionName=${RawSolutionName//./-}" >> $GITHUB_ENV
+
+      - name: Determine latest tag name
+        id: tag
+        run: |
+          # NB: inside a reusable workflow github.event_name is the CALLER's event,
+          # never "workflow_call", so the explicit input must be checked independently of event_name.
+          # The `inputs` context is populated for both workflow_dispatch and workflow_call.
+          if [ -n "${{ inputs.tag_name }}" ]; then
+            echo "LATEST_TAG_NAME=${{ inputs.tag_name }}" >> $GITHUB_ENV
+          else
+            LATEST_TAG=$(gh release list --limit 1 --repo ${{ github.repository }} --json tagName --jq '.[0].tagName')
+            echo "LATEST_TAG_NAME=$LATEST_TAG" >> $GITHUB_ENV
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout private repo
+        uses: actions/checkout@v7
+
+      # Called from release.yml: the APK is a workflow artifact of the same run (GitHub Releases are
+      # not created to save private-repo storage), so download it from there.
+      - name: Download build artifact
+        if: ${{ inputs.artifact_name != '' }}
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: release_assets
+
+      - name: Download release assets
+        if: ${{ inputs.artifact_name == '' }}
+        run: |
+          mkdir release_assets
+          gh release download ${{ env.LATEST_TAG_NAME }} \
+            --repo ${{ github.repository }} \
+            --dir release_assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout main branch of the site
+        uses: actions/checkout@v7
+        with:
+          repository: DKorablin/DKorablin.github.io
+          ref: main
+          token: ${{ secrets.DEPLOYMENT_TOKEN }}
+          path: public-site
+
+      - name: Copy assets
+        run: |
+          TARGET_DIR="public-site/${{ env.SolutionName }}/${{ env.LATEST_TAG_NAME }}"
+          mkdir -p "$TARGET_DIR"
+          cp release_assets/* "$TARGET_DIR"
+
+      - name: Copy README.md (rendered as the project description by the site's project layout)
+        run: cp README.md "public-site/${{ env.SolutionName }}/README.md"
+
+      - name: Update ${{ env.SolutionName }}.yml
+        run: |
+          DATA_FILE="public-site/_data/${{ env.SolutionName }}.yml"
+          mkdir -p "$(dirname "$DATA_FILE")"
+          RELEASE_DATE="$(date -u +'%Y-%m-%d')"
+
+          echo "- tag: \"${{ env.LATEST_TAG_NAME }}\"" > new_entry.yml
+          echo "  date: \"$RELEASE_DATE\"" >> new_entry.yml
+          echo "  files:" >> new_entry.yml
+
+          for file in release_assets/*; do
+            FILE_NAME=$(basename "$file")
+            FILE_URL="/${{ env.SolutionName }}/${{ env.LATEST_TAG_NAME }}/$FILE_NAME"
+            FILE_SIZE_BYTES=$(stat -c%s "$file")
+            echo "    - name: \"$FILE_NAME\"" >> new_entry.yml
+            echo "      url: \"$FILE_URL\"" >> new_entry.yml
+            echo "      size: $FILE_SIZE_BYTES" >> new_entry.yml
+          done
+
+          # Prepend to existing data
+          if [ -f "$DATA_FILE" ]; then
+            cat new_entry.yml "$DATA_FILE" > temp.yml && mv temp.yml "$DATA_FILE"
+          else
+            mv new_entry.yml "$DATA_FILE"
+          fi
+
+      - name: Commit and push
+        run: |
+          cd public-site
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Add release ${{ env.LATEST_TAG_NAME }} for ${{ env.SolutionName }}"
+          git push origin main

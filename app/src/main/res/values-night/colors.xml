@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="quiz_primary">#98CBFF</color>
+  <color name="quiz_on_primary">#003354</color>
+  <color name="quiz_primary_container">#004A77</color>
+  <color name="quiz_on_primary_container">#CDE5FF</color>
+  <color name="quiz_secondary">#B8C8DA</color>
+  <color name="quiz_on_secondary">#233240</color>
+  <color name="quiz_secondary_container">#394857</color>
+  <color name="quiz_on_secondary_container">#D4E4F6</color>
+
+  <color name="quiz_success">#7ADC8D</color>
+  <color name="quiz_failure">#FFB4AB</color>
+  <color name="quiz_neutral">#C4C7CC</color>
+  <color name="quiz_timer_warning">#FFB4AB</color>
+</resources>

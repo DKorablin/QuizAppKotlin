@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Следует системной светлой или тёмной теме (DayNight). -->
+  <style name="Theme.QuizApp" parent="Theme.Material3.DayNight.NoActionBar">
+    <item name="colorPrimary">@color/quiz_primary</item>
+    <item name="colorOnPrimary">@color/quiz_on_primary</item>
+    <item name="colorPrimaryContainer">@color/quiz_primary_container</item>
+    <item name="colorOnPrimaryContainer">@color/quiz_on_primary_container</item>
+    <item name="colorSecondary">@color/quiz_secondary</item>
+    <item name="colorOnSecondary">@color/quiz_on_secondary</item>
+    <item name="colorSecondaryContainer">@color/quiz_secondary_container</item>
+    <item name="colorOnSecondaryContainer">@color/quiz_on_secondary_container</item>
+    <item name="android:windowBackground">?attr/colorSurface</item>
+  </style>
+</resources>

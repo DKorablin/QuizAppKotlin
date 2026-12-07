@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://dkorablin.github.io/QuizAppKotlin/test.schema.json",
+  "title": "QuizApp: файл теста",
+  "description": "Один файл — один тест, кодировка UTF-8. Тип вопроса определяется по содержимому: один правильный вариант — radioBox, два и более — checkBox, acceptedAnswers — textBox.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "title", "timeLimitSeconds", "passPercent", "questions"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Ссылка на эту схему (для подсказок в редакторе)." },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1,
+      "description": "Версия формата, сейчас 1. Файлы с более новой версией приложение помечает как неподдерживаемые."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": ".*\\S.*",
+      "description": "Уникальный идентификатор теста среди всех файлов."
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": ".*\\S.*", "description": "Название теста." },
+    "description": { "type": "string", "maxLength": 1000, "description": "Описание теста." },
+    "timeLimitSeconds": { "type": "integer", "minimum": 60, "maximum": 86400, "description": "Время на тест в секундах." },
+    "passPercent": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Проходной балл в процентах (включительно)." },
+    "order": { "type": "integer", "description": "Позиция в списке тестов; затем сортировка по названию." },
+    "shuffleQuestions": { "type": "boolean", "default": false, "description": "Перемешивать вопросы." },
+    "shuffleOptions": { "type": "boolean", "default": false, "description": "Перемешивать варианты ответов." },
+    "showCorrectAnswers": { "type": "boolean", "default": false, "description": "Показывать правильные ответы на экране результата." },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": { "$ref": "#/definitions/question" }
+    }
+  },
+  "additionalProperties": true,
+  "definitions": {
+    "option": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "pattern": ".*\\S.*", "description": "Текст варианта." },
+        "isCorrect": { "type": "boolean", "default": false, "description": "Вариант правильный." }
+      },
+      "additionalProperties": true
+    },
+    "questionBase": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "pattern": ".*\\S.*", "description": "Текст вопроса, переносы строк \\n сохраняются." },
+        "explanation": { "type": "string", "description": "Пояснение на экране результата." },
+        "weight": { "description": "Зарезервировано, в версии 1 игнорируется." },
+        "image": { "description": "Зарезервировано, в версии 1 игнорируется." }
+      }
+    },
+    "question": {
+      "allOf": [{ "$ref": "#/definitions/questionBase" }],
+      "oneOf": [
+        {
+          "title": "radioBox или checkBox",
+          "required": ["options"],
+          "not": { "required": ["acceptedAnswers"] },
+          "properties": {
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "items": { "$ref": "#/definitions/option" },
+              "contains": {
+                "type": "object",
+                "required": ["isCorrect"],
+                "properties": { "isCorrect": { "const": true } }
+              },
+              "description": "Минимум 2 варианта и хотя бы один с isCorrect: true. Один правильный — radioBox, два и более — checkBox."
+            }
+          }
+        },
+        {
+          "title": "textBox",
+          "required": ["acceptedAnswers"],
+          "not": { "required": ["options"] },
+          "properties": {
+            "acceptedAnswers": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" },
+              "contains": { "type": "string", "pattern": ".*\\S.*" },
+              "description": "Допустимые правильные ответы, хотя бы один непустой."
+            },
+            "caseSensitive": { "type": "boolean", "default": false, "description": "Учитывать регистр." },
+            "placeholder": { "type": "string", "description": "Подсказка в пустом поле." }
+          }
+        }
+      ]
+    }
+  }
+}

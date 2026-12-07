@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Номер вопроса: activated = отвечен (заливка и галочка), selected = текущий (рамка). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="wrap_content"
+  android:layout_height="@dimen/touch_target_min"
+  android:layout_marginStart="@dimen/number_item_margin"
+  android:layout_marginEnd="@dimen/number_item_margin"
+  android:background="@drawable/bg_question_number"
+  android:clickable="true"
+  android:drawablePadding="@dimen/spacing_small"
+  android:focusable="true"
+  android:gravity="center"
+  android:minWidth="@dimen/touch_target_min"
+  android:paddingStart="@dimen/spacing_medium"
+  android:paddingEnd="@dimen/spacing_medium"
+  android:textAppearance="?attr/textAppearanceLabelLarge"
+  android:textColor="@color/question_number_text" />

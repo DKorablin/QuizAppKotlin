@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Минимальная область нажатия (NFR-5). -->
+  <dimen name="touch_target_min">48dp</dimen>
+  <dimen name="screen_padding">16dp</dimen>
+  <dimen name="spacing_small">4dp</dimen>
+  <dimen name="spacing_medium">8dp</dimen>
+  <dimen name="spacing_large">16dp</dimen>
+  <dimen name="card_corner_radius">12dp</dimen>
+  <dimen name="number_corner_radius">8dp</dimen>
+  <dimen name="number_stroke_width">1dp</dimen>
+  <dimen name="number_stroke_current">3dp</dimen>
+  <dimen name="number_item_margin">4dp</dimen>
+  <dimen name="verdict_text_size">28sp</dimen>
+  <dimen name="timer_text_size">22sp</dimen>
+</resources>

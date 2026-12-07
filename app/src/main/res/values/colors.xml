@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Основная палитра (светлая тема). Тёмные значения в values-night/colors.xml. -->
+  <color name="quiz_primary">#00639B</color>
+  <color name="quiz_on_primary">#FFFFFF</color>
+  <color name="quiz_primary_container">#CDE5FF</color>
+  <color name="quiz_on_primary_container">#001D32</color>
+  <color name="quiz_secondary">#51606F</color>
+  <color name="quiz_on_secondary">#FFFFFF</color>
+  <color name="quiz_secondary_container">#D4E4F6</color>
+  <color name="quiz_on_secondary_container">#0D1D2A</color>
+
+  <!-- Семантические цвета результата. Статус всегда дублируется текстом и значком (NFR-5). -->
+  <color name="quiz_success">#1B6D2F</color>
+  <color name="quiz_failure">#BA1A1A</color>
+  <color name="quiz_neutral">#5F6368</color>
+  <color name="quiz_timer_warning">#BA1A1A</color>
+
+  <color name="quiz_launcher_background">#00639B</color>
+  <color name="quiz_launcher_foreground">#FFFFFF</color>
+</resources>

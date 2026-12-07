@@ -1,0 +1,165 @@
+name: Build, Release
+
+# Запускается только вручную: Actions -> Build, Release -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      newVersion:
+        description: 'Optionally specify a new version number (overrides automatic versioning)'
+        required: false
+        default: ''
+      javaVersion:
+        description: 'Java (Temurin) version used to run Gradle'
+        required: false
+        default: '17'
+
+permissions:
+  contents: write
+
+env:
+  KEYSTORE_PATH: ${{ github.workspace }}/signing.keystore
+  SolutionName: ${{ github.event.repository.name }}
+  MAX_APK_BYTES: 10485760 # NFR-1: APK не больше 10 МБ
+
+jobs:
+  version:
+    name: Incrementing version number
+    runs-on: ubuntu-latest
+    outputs:
+      new_version: ${{ steps.tag_version.outputs.new_version }}
+      new_tag: ${{ steps.tag_version.outputs.new_tag }}
+      changelog: ${{ steps.tag_version.outputs.changelog }}
+    steps:
+      - name: Updating version number
+        id: tag_version
+        uses: nickkostov/github-tag-action@master
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          custom_tag: ${{ github.event.inputs.newVersion }}
+
+  build:
+    needs: [version]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ github.event.inputs.javaVersion }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Check, test and verify coverage
+        # ktlint, detekt, unit-тесты :core, порог покрытия Kover (80%) и проверка JSON-файлов тестов.
+        run: ./gradlew ktlintCheck detekt :core:test :core:koverVerify validateTests --no-daemon
+
+      - name: Decode Android signing keystore
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: echo "$ANDROID_KEYSTORE" | base64 -d > "$KEYSTORE_PATH"
+
+      - name: Build signed Release APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon \
+            -PappVersionName=${{ needs.version.outputs.new_version }} \
+            -PappVersionCode=${{ github.run_number }}
+
+      - name: Remove keystore from disk
+        if: always()
+        run: rm -f "$KEYSTORE_PATH"
+
+      - name: Locate signed APK
+        id: apk
+        run: |
+          APK_PATH=$(find app/build/outputs/apk/release -iname "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "Signed APK not found" >&2
+            exit 1
+          fi
+
+          BRANCH_NAME=$(echo "${{ github.ref_name }}" | tr -c 'a-zA-Z0-9._-' '-')
+          RENAMED_PATH="$(dirname "$APK_PATH")/${SolutionName}-${BRANCH_NAME}.apk"
+          mv "$APK_PATH" "$RENAMED_PATH"
+
+          echo "path=$RENAMED_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Verify APK (no INTERNET permission, size limit)
+        run: |
+          APK_PATH="${{ steps.apk.outputs.path }}"
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)
+
+          echo "Permissions declared in the APK:"
+          "$AAPT2" dump permissions "$APK_PATH"
+          if "$AAPT2" dump permissions "$APK_PATH" | grep -q "android.permission.INTERNET"; then
+            echo "APK must not request INTERNET (NFR-3)" >&2
+            exit 1
+          fi
+
+          SIZE=$(stat -c%s "$APK_PATH")
+          echo "APK size: $SIZE bytes (limit $MAX_APK_BYTES)"
+          if [ "$SIZE" -gt "$MAX_APK_BYTES" ]; then
+            echo "APK is bigger than 10 MB (NFR-1)" >&2
+            exit 1
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+
+  # Publishing to github.io is disabled; the APK is published to the repository Releases section instead.
+  # deploy_to_pages:
+  #   needs: [version, build]
+  #   uses: ./.github/workflows/GitHubPages.yml
+  #   with:
+  #     tag_name: ${{ needs.version.outputs.new_tag }}
+  #     artifact_name: apk
+  #   secrets:
+  #     DEPLOYMENT_TOKEN: ${{ secrets.DEPLOYMENT_TOKEN }}
+
+  release:
+    name: Publish GitHub Release
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: apk
+          path: release_assets
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.version.outputs.new_tag }}
+          CHANGELOG: ${{ needs.version.outputs.changelog }}
+        run: |
+          gh release create "$TAG" release_assets/* \
+            --repo "${{ github.repository }}" \
+            --title "$TAG" \
+            --notes "$CHANGELOG"
+
+  failure_cleanup:
+    name: Cleanup Tag On Failure
+    needs: [version, build]
+    if: always() && needs.build.result != 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Fetch all history for all tags and branches
+      - name: Removing version tag
+        run: |
+          git tag -d ${{ needs.version.outputs.new_tag }} || true
+          git push origin :refs/tags/${{ needs.version.outputs.new_tag }} || true

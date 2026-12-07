@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../../../schema/test.schema.json",
+  "schemaVersion": 1,
+  "id": "js-ts-basics",
+  "title": "JavaScript / TypeScript: основы",
+  "description": "Проверка знаний JavaScript и TypeScript: переменные, типы, функции, асинхронность и система типов TypeScript.",
+  "timeLimitSeconds": 900,
+  "passPercent": 60,
+  "order": 30,
+  "shuffleQuestions": true,
+  "shuffleOptions": true,
+  "showCorrectAnswers": true,
+  "questions": [
+    {
+      "text": "Какое ключевое слово объявляет константу в JavaScript (ES6+)?",
+      "options": [
+        { "text": "const", "isCorrect": true },
+        { "text": "final" },
+        { "text": "readonly" },
+        { "text": "static" }
+      ],
+      "explanation": "const запрещает повторное присваивание переменной, но не делает объект неизменяемым."
+    },
+    {
+      "text": "Что вернёт выражение typeof null?",
+      "options": [
+        { "text": "\"object\"", "isCorrect": true },
+        { "text": "\"null\"" },
+        { "text": "\"undefined\"" },
+        { "text": "\"number\"" }
+      ],
+      "explanation": "Это историческая особенность языка: typeof null === \"object\"."
+    },
+    {
+      "text": "Какие из перечисленных значений в JavaScript приводятся к false?",
+      "options": [
+        { "text": "0", "isCorrect": true },
+        { "text": "\"\" (пустая строка)", "isCorrect": true },
+        { "text": "NaN", "isCorrect": true },
+        { "text": "[] (пустой массив)" }
+      ],
+      "explanation": "Пустой массив и пустой объект — истинные значения (truthy)."
+    },
+    {
+      "text": "Какой оператор в JavaScript сравнивает значения без приведения типов? Введите оператор.",
+      "placeholder": "Например, ==",
+      "acceptedAnswers": ["===", "!=="],
+      "explanation": "Оператор === сравнивает и значение, и тип; == выполняет приведение типов."
+    },
+    {
+      "text": "Какое ключевое слово используется вместе с async-функцией для ожидания Promise?",
+      "placeholder": "Одно слово",
+      "acceptedAnswers": ["await"],
+      "explanation": "await приостанавливает выполнение async-функции до завершения Promise."
+    },
+    {
+      "text": "Как в TypeScript описывается тип «массив чисел»?",
+      "options": [
+        { "text": "number[]", "isCorrect": true },
+        { "text": "[number]" },
+        { "text": "array<number>" },
+        { "text": "int[]" }
+      ],
+      "explanation": "Допустима и форма Array<number>."
+    },
+    {
+      "text": "Какое ключевое слово TypeScript описывает структуру объекта и может расширяться другими описаниями?",
+      "placeholder": "Одно слово",
+      "acceptedAnswers": ["interface"],
+      "explanation": "interface описывает форму объекта; альтернатива — псевдоним типа через type."
+    },
+    {
+      "text": "Что делает оператор ?. (optional chaining) в JavaScript и TypeScript?",
+      "options": [
+        { "text": "Прерывает обращение и возвращает undefined, если значение null или undefined", "isCorrect": true },
+        { "text": "Бросает исключение, если значение null" },
+        { "text": "Приводит значение к булевому типу" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  style="?attr/materialCardViewOutlinedStyle"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:layout_marginBottom="@dimen/spacing_medium"
+  android:clickable="true"
+  android:focusable="true"
+  android:minHeight="@dimen/touch_target_min"
+  app:cardCornerRadius="@dimen/card_corner_radius">
+
+  <androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/spacing_large">
+
+    <ImageView
+      android:id="@+id/ivStatus"
+      android:layout_width="24dp"
+      android:layout_height="24dp"
+      android:importantForAccessibility="no"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      tools:src="@drawable/ic_check" />
+
+    <TextView
+      android:id="@+id/tvTitle"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="@dimen/spacing_medium"
+      android:textAppearance="?attr/textAppearanceTitleSmall"
+      app:layout_constraintStart_toEndOf="@id/ivStatus"
+      app:layout_constraintTop_toTopOf="parent"
+      tools:text="Вопрос 3" />
+
+    <!-- Статус всегда текстом: цвет и значок его только дополняют (NFR-5). -->
+    <TextView
+      android:id="@+id/tvStatus"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="@dimen/spacing_medium"
+      android:textAppearance="?attr/textAppearanceTitleSmall"
+      app:layout_constraintEnd_toStartOf="@id/ivExpand"
+      app:layout_constraintStart_toEndOf="@id/tvTitle"
+      app:layout_constraintTop_toTopOf="parent"
+      tools:text="Верно" />
+
+    <ImageView
+      android:id="@+id/ivExpand"
+      android:layout_width="24dp"
+      android:layout_height="24dp"
+      android:contentDescription="@string/result_expand"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      tools:src="@drawable/ic_expand_more" />
+
+    <androidx.constraintlayout.widget.Barrier
+      android:id="@+id/barrierTitle"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      app:barrierDirection="bottom"
+      app:constraint_referenced_ids="ivStatus,tvTitle,tvStatus,ivExpand" />
+
+    <TextView
+      android:id="@+id/tvQuestion"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:ellipsize="end"
+      android:maxLines="2"
+      android:textAppearance="?attr/textAppearanceBodyLarge"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/barrierTitle"
+      tools:text="Какого цвета огнетушитель?" />
+
+    <LinearLayout
+      android:id="@+id/llDetails"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:orientation="vertical"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tvQuestion"
+      tools:visibility="visible">
+
+      <TextView
+        android:id="@+id/tvYourAnswer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        tools:text="Ваш ответ: Синий" />
+
+      <TextView
+        android:id="@+id/tvCorrectAnswer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_small"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        tools:text="Правильный ответ: Красный" />
+
+      <TextView
+        android:id="@+id/tvExplanation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_small"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Пояснение: По ГОСТ корпус огнетушителя красный." />
+    </LinearLayout>
+  </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>
