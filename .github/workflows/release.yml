@@ -1,6 +1,5 @@
 name: Build, Release
 
-# Запускается только вручную: Actions -> Build, Release -> Run workflow.
 on:
   workflow_dispatch:
     inputs:
