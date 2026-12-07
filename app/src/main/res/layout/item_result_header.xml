@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="vertical">
+
+  <TextView
+    android:id="@+id/tvTestTitle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textAppearance="?attr/textAppearanceTitleMedium"
+    tools:text="Основы охраны труда" />
+
+  <!-- Вердикт: крупный текст; цвет дополняет, но не заменяет текст. -->
+  <TextView
+    android:id="@+id/tvVerdict"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/spacing_medium"
+    android:textSize="@dimen/verdict_text_size"
+    android:textStyle="bold"
+    tools:text="Тест сдан"
+    tools:textColor="@color/quiz_success" />
+
+  <TextView
+    android:id="@+id/tvTimedOut"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/spacing_small"
+    android:text="@string/result_timed_out"
+    android:textAppearance="?attr/textAppearanceTitleSmall"
+    android:textColor="@color/quiz_failure"
+    android:visibility="gone" />
+
+  <TextView
+    android:id="@+id/tvScore"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/spacing_medium"
+    android:textAppearance="?attr/textAppearanceTitleLarge"
+    tools:text="Результат: 67% (порог 70%)" />
+
+  <TextView
+    android:id="@+id/tvCorrect"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/spacing_medium"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    tools:text="Верно: 2" />
+
+  <TextView
+    android:id="@+id/tvIncorrect"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    tools:text="Неверно: 1" />
+
+  <TextView
+    android:id="@+id/tvUnanswered"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    tools:text="Без ответа: 1" />
+
+  <TextView
+    android:id="@+id/tvElapsed"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/spacing_medium"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    tools:text="Затраченное время: 05:12" />
+
+  <TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/spacing_large"
+    android:layout_marginBottom="@dimen/spacing_medium"
+    android:text="@string/result_questions_title"
+    android:textAppearance="?attr/textAppearanceTitleMedium" />
+</LinearLayout>
