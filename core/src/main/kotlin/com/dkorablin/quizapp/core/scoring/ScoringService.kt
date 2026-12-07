@@ -24,7 +24,7 @@ data class QuestionResult(val index: Int, val question: Question, val answer: An
  * Итог прохождения теста.
  *
  * @property percentRounded результат в процентах, округлённый до целого (для показа).
- * @property passed результат не ниже проходного балла; сравнение выполнено до округления (FR-21).
+ * @property passed результат не ниже проходного балла; сравнение выполнено до округления.
  * @property timedOut тест завершён по истечении времени.
  */
 data class TestResult(
@@ -42,7 +42,7 @@ data class TestResult(
     val items: List<QuestionResult>
 )
 
-/** Подсчёт результата. Не зависит от интерфейса и Android (FR-22). */
+/** Подсчёт результата. Не зависит от интерфейса и Android. */
 class ScoringService {
     /** Считает результат по текущим ответам сессии. Каждый вопрос стоит 1 балл, частичных баллов нет. */
     fun score(session: TestSession): TestResult {
@@ -62,7 +62,7 @@ class ScoringService {
             incorrect = total - correct - unanswered,
             unanswered = unanswered,
             percentRounded = roundedPercent(correct, total),
-            // correct / total * 100 >= passPercent без дробных чисел, чтобы 70% ровно давали «сдан».
+            // correct / total * 100 >= passPercent без дробных чисел, чтобы 70% ровно давали "сдан".
             passed = correct * PERCENT >= passPercent * total,
             elapsedMillis = session.elapsedMillis(),
             timedOut = session.status == SessionStatus.TIMED_OUT,

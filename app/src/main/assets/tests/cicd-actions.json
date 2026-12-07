@@ -56,7 +56,7 @@
     {
       "text": "Где безопасно хранить пароли и токены для использования в workflow?",
       "options": [
-        { "text": "В секретах репозитория (Settings → Secrets and variables → Actions)", "isCorrect": true },
+        { "text": "В секретах репозитория (Settings -> Secrets and variables -> Actions)", "isCorrect": true },
         { "text": "В файле workflow открытым текстом" },
         { "text": "В файле README.md" },
         { "text": "В имени ветки" }

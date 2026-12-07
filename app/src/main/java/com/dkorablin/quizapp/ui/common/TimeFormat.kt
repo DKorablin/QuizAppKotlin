@@ -6,7 +6,7 @@ private const val SECONDS_IN_MINUTE = 60L
 private const val SECONDS_IN_HOUR = 3600L
 private const val MILLIS_IN_SECOND = 1000L
 
-/** Время в формате `чч:мм:сс` для таймера (FR-8). */
+/** Время в формате `чч:мм:сс` для таймера. */
 fun formatClock(totalSeconds: Long): String {
     val seconds = totalSeconds.coerceAtLeast(0)
     return String.format(

@@ -4,7 +4,7 @@
   android:id="@+id/nav_graph"
   app:startDestination="@id/testsFragment">
 
-  <!-- Общий переход на экран ошибки (NFR-4): из любого экрана, возврат ведёт к списку тестов. -->
+  <!-- Общий переход на экран ошибки: из любого экрана, возврат ведёт к списку тестов. -->
   <action
     android:id="@+id/action_global_error"
     app:destination="@id/errorFragment"
@@ -23,7 +23,7 @@
     android:id="@+id/runFragment"
     android:name="com.dkorablin.quizapp.ui.run.TestRunFragment"
     android:label="@string/title_run">
-    <!-- С экрана результата вернуться к тесту нельзя: экран теста убирается из стека (FR-25). -->
+    <!-- С экрана результата вернуться к тесту нельзя: экран теста убирается из стека. -->
     <action
       android:id="@+id/action_run_to_result"
       app:destination="@id/resultFragment"

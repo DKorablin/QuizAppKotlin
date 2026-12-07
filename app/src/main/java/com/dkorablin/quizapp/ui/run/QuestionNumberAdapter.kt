@@ -8,10 +8,10 @@ import com.dkorablin.quizapp.R
 import com.dkorablin.quizapp.databinding.ItemQuestionNumberBinding
 
 /**
- * Горизонтальная панель номеров вопросов (FR-9).
+ * Горизонтальная панель номеров вопросов.
  *
- * Статус «отвечен» передаётся заливкой и галочкой, «не отвечен» — контуром без заливки,
- * текущий вопрос — рамкой. Статус дублируется описанием для TalkBack, а не только цветом (NFR-5).
+ * Статус "отвечен" передаётся заливкой и галочкой, "не отвечен" — контуром без заливки,
+ * текущий вопрос — рамкой. Статус дублируется описанием для TalkBack, а не только цветом.
  */
 class QuestionNumberAdapter(private val onClick: (Int) -> Unit) : RecyclerView.Adapter<QuestionNumberAdapter.Holder>() {
     private var answered: List<Boolean> = emptyList()

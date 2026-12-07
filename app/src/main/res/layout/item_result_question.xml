@@ -35,7 +35,7 @@
       app:layout_constraintTop_toTopOf="parent"
       tools:text="Вопрос 3" />
 
-    <!-- Статус всегда текстом: цвет и значок его только дополняют (NFR-5). -->
+    <!-- Статус всегда текстом: цвет и значок его только дополняют. -->
     <TextView
       android:id="@+id/tvStatus"
       android:layout_width="0dp"

@@ -22,9 +22,9 @@ import com.dkorablin.quizapp.ui.error.ErrorArgs
 import kotlinx.coroutines.launch
 
 /**
- * Экран «Результат»: итог, счётчики, время и разбор вопросов (FR-23…FR-25).
+ * Экран "Результат": итог, счётчики, время и разбор вопросов.
  *
- * Любой выход с экрана (обе кнопки и системная «Назад») уничтожает сессию и результат.
+ * Любой выход с экрана (обе кнопки и системная "Назад") уничтожает сессию и результат.
  * Вернуться на экран теста отсюда нельзя.
  */
 class ResultFragment : Fragment() {
@@ -60,7 +60,7 @@ class ResultFragment : Fragment() {
                 leaveToList()
             }
         }
-        // Системная «Назад» ведёт к списку и тоже уничтожает результат.
+        // Системная "Назад" ведёт к списку и тоже уничтожает результат.
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { leaveToList() }
 
         viewLifecycleOwner.lifecycleScope.launch {

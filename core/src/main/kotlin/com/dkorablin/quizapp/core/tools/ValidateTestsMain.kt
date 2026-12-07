@@ -20,7 +20,7 @@ fun main(args: Array<String>) {
     var failed = false
     for (entry in entries) {
         when (entry) {
-            is CatalogEntry.Valid -> println("OK    ${entry.fileName}: «${entry.test.title}», вопросов: ${entry.test.questionCount}")
+            is CatalogEntry.Valid -> println("OK    ${entry.fileName}: "${entry.test.title}", вопросов: ${entry.test.questionCount}")
             is CatalogEntry.Corrupted -> {
                 failed = true
                 System.err.println("ERROR ${entry.fileName}: ${entry.error}")
