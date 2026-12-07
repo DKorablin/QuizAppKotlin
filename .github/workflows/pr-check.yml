@@ -81,13 +81,13 @@ jobs:
           gh pr comment "${{ github.event.pull_request.number }}" \
             --repo "${{ github.repository }}" \
             --edit-last --create-if-none \
-            --body "### Code coverage (:core)
-          | Metric | Coverage |
+            --body "### Покрытие кода (:core)
+          | Метрика | Покрытие |
           |---|---|
-          | Lines | ${{ steps.coverage.outputs.line }} |
-          | Branches | ${{ steps.coverage.outputs.branch }} |
+          | Линий | ${{ steps.coverage.outputs.line }} |
+          | Веток | ${{ steps.coverage.outputs.branch }} |
 
-          Minimum required line coverage: 80%."
+          Минимальный процент покрытия кода: 80%."
 
       - name: Upload reports
         if: always()
