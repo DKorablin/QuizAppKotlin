@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Повреждённый тест: неактивная карточка без реакции на нажатие (FR-5). -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  style="?attr/materialCardViewOutlinedStyle"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:layout_marginBottom="@dimen/spacing_large"
+  android:alpha="0.7"
+  android:clickable="false"
+  android:enabled="false"
+  android:focusable="true"
+  app:cardCornerRadius="@dimen/card_corner_radius">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_padding">
+
+    <TextView
+      android:id="@+id/tvCorruptedTitle"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:drawablePadding="@dimen/spacing_medium"
+      android:gravity="center_vertical"
+      android:text="@string/test_corrupted_title"
+      android:textAppearance="?attr/textAppearanceTitleLarge"
+      android:textColor="?attr/colorError"
+      app:drawableStartCompat="@drawable/ic_close"
+      app:drawableTint="?attr/colorError" />
+
+    <TextView
+      android:id="@+id/tvDetails"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:textAppearance="?attr/textAppearanceBodyMedium"
+      tools:text="Файл: broken.json\nНекорректный JSON" />
+  </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
