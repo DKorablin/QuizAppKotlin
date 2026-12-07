@@ -15,8 +15,8 @@ import com.dkorablin.quizapp.ui.common.toMessage
 /**
  * Адаптер списка тестов с двумя типами карточек: обычная и повреждённая (неактивная).
  *
- * @param onStart нажатие на карточку (открывает диалог подтверждения старта, FR-7).
- * @param onToggleDescription нажатие на описание (разворачивает или сворачивает, FR-2).
+ * @param onStart нажатие на карточку (открывает диалог подтверждения старта).
+ * @param onToggleDescription нажатие на описание (разворачивает или сворачивает).
  */
 class TestListAdapter(private val onStart: (TestListItem.Test) -> Unit, private val onToggleDescription: (TestListItem.Test) -> Unit) :
     ListAdapter<TestListItem, RecyclerView.ViewHolder>(Diff) {

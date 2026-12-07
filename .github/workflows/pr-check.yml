@@ -1,0 +1,101 @@
+name: PR Check
+
+on:
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  test:
+    name: Test and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Lint, test and verify coverage
+        # ktlint, detekt, unit-тесты :core и :app, порог покрытия Kover (80%) и проверка JSON-файлов тестов.
+        run: ./gradlew ktlintCheck detekt :core:test :app:testDebugUnitTest :core:koverVerify validateTests --no-daemon
+
+      - name: Generate coverage report
+        if: always()
+        run: ./gradlew :core:koverXmlReport :core:koverHtmlReport --no-daemon
+
+      - name: Calculate coverage percentage
+        id: coverage
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          path = "core/build/reports/kover/report.xml"
+          if not os.path.exists(path):
+              line = branch = "n/a"
+          else:
+              root = ET.parse(path).getroot()
+
+              def percent(kind):
+                  for counter in root.findall("counter"):
+                      if counter.get("type") == kind:
+                          covered = int(counter.get("covered"))
+                          total = covered + int(counter.get("missed"))
+                          return "n/a" if total == 0 else f"{covered / total * 100:.2f}%"
+                  return "n/a"
+
+              line, branch = percent("LINE"), percent("BRANCH")
+
+          print(f"Line coverage: {line}, branch coverage: {branch}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"line={line}\nbranch={branch}\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("## Code coverage (:core)\n\n")
+              summary.write("| Metric | Coverage |\n|---|---|\n")
+              summary.write(f"| Lines | {line} |\n| Branches | {branch} |\n")
+          PY
+
+      - name: Comment coverage on PR
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" \
+            --repo "${{ github.repository }}" \
+            --edit-last --create-if-none \
+            --body "### Покрытие кода (:core)
+          | Метрика | Покрытие |
+          |---|---|
+          | Линий | ${{ steps.coverage.outputs.line }} |
+          | Веток | ${{ steps.coverage.outputs.branch }} |
+
+          Минимальный процент покрытия кода: 80%."
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            core/build/reports/kover/
+            core/build/reports/tests/
+            app/build/reports/tests/
+          if-no-files-found: ignore

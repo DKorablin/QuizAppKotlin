@@ -16,7 +16,7 @@ sealed interface CatalogEntry {
     /** Корректный тест. */
     data class Valid(override val fileName: String, val test: QuizTest) : CatalogEntry
 
-    /** Повреждённый файл. [error] — первая найденная ошибка (FR-5). */
+    /** Повреждённый файл. [error] — первая найденная ошибка. */
     data class Corrupted(override val fileName: String, val error: TestFormatError) : CatalogEntry
 }
 
@@ -61,7 +61,7 @@ class TestCatalog(private val source: TestSource, private val parser: TestParser
     } catch (e: IOException) {
         CatalogEntry.Corrupted(fileName, TestFormatError(ErrorKind.READ_ERROR, detail = e.message))
     } catch (e: RuntimeException) {
-        // Любая непредвиденная ошибка одного файла не должна ронять загрузку остальных (NFR-4).
+        // Любая непредвиденная ошибка одного файла не должна ронять загрузку остальных.
         CatalogEntry.Corrupted(fileName, TestFormatError(ErrorKind.READ_ERROR, detail = e.message))
     }
 

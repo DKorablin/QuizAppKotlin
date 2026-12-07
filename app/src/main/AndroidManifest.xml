@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:tools="http://schemas.android.com/tools">
 
-  <!-- NFR-1: приложение работает без сети. Разрешения явно удаляются, чтобы их не принесла сторонняя библиотека. -->
+  <!-- приложение работает без сети. Разрешения явно удаляются, чтобы их не принесла сторонняя библиотека. -->
   <uses-permission
     android:name="android.permission.INTERNET"
     tools:node="remove" />

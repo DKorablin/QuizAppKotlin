@@ -27,9 +27,9 @@ import kotlin.math.abs
 import kotlinx.coroutines.launch
 
 /**
- * Экран «Прохождение теста»: один вопрос на экране, панель номеров, таймер, кнопки навигации (FR-8…FR-15).
+ * Экран "Прохождение теста": один вопрос на экране, панель номеров, таймер, кнопки навигации.
  *
- * Состояние живёт в [TestRunViewModel] и сессии, поэтому поворот экрана ничего не сбрасывает (FR-15).
+ * Состояние живёт в [TestRunViewModel] и сессии, поэтому поворот экрана ничего не сбрасывает.
  */
 @Suppress("TooManyFunctions") // экран — единая точка связи вью, диалогов и жизненного цикла; логика вынесена в ViewModel
 class TestRunFragment :
@@ -45,7 +45,7 @@ class TestRunFragment :
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // После выгрузки процесса сессия не восстанавливается (FR-26): вернёмся к списку.
+        // После выгрузки процесса сессия не восстанавливается: вернёмся к списку.
         sessionMissing = appContainer.sessionHolder.current == null
     }
 
@@ -59,7 +59,7 @@ class TestRunFragment :
             view.post { findNavController().popBackStack(R.id.testsFragment, false) }
             return
         }
-        view.keepScreenOn = true // FR-15: экран не гаснет во время теста.
+        view.keepScreenOn = true // экран не гаснет во время теста.
 
         binding.tvTestTitle.text = viewModel.testTitle
         setupPager()
@@ -89,7 +89,7 @@ class TestRunFragment :
     private fun setupButtons() {
         binding.btnPrev.setOnClickListener { viewModel.previous() }
         binding.btnNext.setOnClickListener {
-            // На последнем вопросе «Далее» заменяется на «Завершить» (FR-12).
+            // На последнем вопросе "Далее" заменяется на "Завершить".
             if (viewModel.progress.value.isLast) requestFinish() else viewModel.next()
         }
         binding.btnFinishTest.setOnClickListener { requestFinish() }
@@ -103,7 +103,7 @@ class TestRunFragment :
         }
     }
 
-    /** FR-14: на втором и следующих вопросах «Назад» ведёт к предыдущему вопросу, на первом спрашивает о прерывании. */
+    /** на втором и следующих вопросах "Назад" ведёт к предыдущему вопросу, на первом спрашивает о прерывании. */
     private fun setupBackHandling() {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
             if (viewModel.progress.value.currentIndex > 0) viewModel.previous() else requestAbort()
@@ -116,7 +116,7 @@ class TestRunFragment :
                 launch { viewModel.progress.collect(::renderProgress) }
                 launch { viewModel.timer.collect(::renderTimer) }
                 launch { viewModel.events.collect(::handleEvent) }
-                // При каждом возврате в приложение срок проверяется сразу (FR-17).
+                // При каждом возврате в приложение срок проверяется сразу.
                 launch { viewModel.runTicker() }
             }
         }
@@ -140,7 +140,7 @@ class TestRunFragment :
         val text = formatClock(timer.remainingSeconds)
         binding.tvTimer.text = text
         binding.tvTimer.contentDescription = getString(R.string.run_timer_description, text)
-        // Предупреждение передаётся не только цветом, но и жирным начертанием (NFR-5).
+        // Предупреждение передаётся не только цветом, но и жирным начертанием .
         if (timer.isWarning) {
             binding.tvTimer.setTextColor(ContextCompat.getColor(requireContext(), R.color.quiz_timer_warning))
             binding.tvTimer.setTypeface(null, Typeface.BOLD)

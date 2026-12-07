@@ -14,10 +14,10 @@ import com.dkorablin.quizapp.data.AssetTestSource
  * Ручной контейнер зависимостей. Создаётся один раз в [QuizApplication].
  *
  * Содержит [SessionHolder] с текущей сессией теста: он живёт вне Activity, поэтому сессия
- * переживает поворот экрана, но не сохраняется на диск (FR-26).
+ * переживает поворот экрана, но не сохраняется на диск.
  */
 class AppContainer(application: Application) {
-    /** Монотонные часы: идут и в режиме сна, не зависят от смены системного времени (FR-16). */
+    /** Монотонные часы: идут и в режиме сна, не зависят от смены системного времени. */
     val clock: Clock = Clock { SystemClock.elapsedRealtime() }
 
     /** Каталог тестов из `assets/tests`. */

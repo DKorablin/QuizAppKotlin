@@ -10,7 +10,7 @@
   <color name="quiz_secondary_container">#D4E4F6</color>
   <color name="quiz_on_secondary_container">#0D1D2A</color>
 
-  <!-- Семантические цвета результата. Статус всегда дублируется текстом и значком (NFR-5). -->
+  <!-- Семантические цвета результата. Статус всегда дублируется текстом и значком. -->
   <color name="quiz_success">#1B6D2F</color>
   <color name="quiz_failure">#BA1A1A</color>
   <color name="quiz_neutral">#5F6368</color>

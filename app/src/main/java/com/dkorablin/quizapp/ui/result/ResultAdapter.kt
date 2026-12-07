@@ -30,7 +30,7 @@ sealed interface ResultListItem {
     data class Row(val item: QuestionResult, val expandable: Boolean, val expanded: Boolean) : ResultListItem
 }
 
-/** Адаптер экрана результата: сводка сверху и список вопросов со статусами (FR-23, FR-24). */
+/** Адаптер экрана результата: сводка сверху и список вопросов со статусами. */
 class ResultAdapter(private val onToggle: (Int) -> Unit) : ListAdapter<ResultListItem, RecyclerView.ViewHolder>(Diff) {
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
         is ResultListItem.Header -> TYPE_HEADER
@@ -58,7 +58,7 @@ class ResultAdapter(private val onToggle: (Int) -> Unit) : ListAdapter<ResultLis
             val context = binding.root.context
             binding.tvTestTitle.text = result.testTitle
 
-            // Вердикт передаётся текстом и цветом, а не только цветом (NFR-5).
+            // Вердикт передаётся текстом и цветом, а не только цветом.
             binding.tvVerdict.setText(if (result.passed) R.string.result_passed else R.string.result_failed)
             binding.tvVerdict.setTextColor(
                 ContextCompat.getColor(context, if (result.passed) R.color.quiz_success else R.color.quiz_failure)

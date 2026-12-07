@@ -22,7 +22,7 @@ import com.dkorablin.quizapp.databinding.ActivityMainBinding
  * Единственная Activity: контейнер для навигации между экранами и боковое меню.
  *
  * Меню доступно только на экране списка тестов. На экранах прохождения и результата оно закрыто,
- * чтобы случайно не потерять сессию и не обойти правила кнопки «Назад» (FR-14, FR-25).
+ * чтобы случайно не потерять сессию и не обойти правила кнопки "Назад".
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding

@@ -20,9 +20,9 @@ import com.dkorablin.quizapp.databinding.ItemQuestionSingleBinding
 import com.dkorablin.quizapp.databinding.ItemQuestionTextBinding
 
 /**
- * Страницы вопросов для `ViewPager2`. Элемент ввода выбирается по типу вопроса (FR-10):
+ * Страницы вопросов для `ViewPager2`. Элемент ввода выбирается по типу вопроса:
  * радиокнопки, флажки или поле ввода. Ответы берутся из сессии при каждой привязке страницы,
- * поэтому при возврате к вопросу ответ восстанавливается (FR-11).
+ * поэтому при возврате к вопросу ответ восстанавливается.
  */
 class QuestionPagerAdapter(
     private val questions: List<Question>,
@@ -71,7 +71,7 @@ class QuestionPagerAdapter(
 
     private fun selectedNumbers(index: Int): Set<Int> = (answerProvider(index) as? Answer.Choice)?.optionNumbers.orEmpty()
 
-    /** radioBox: группа радиокнопок и кнопка «Очистить ответ». */
+    /** radioBox: группа радиокнопок и кнопка "Очистить ответ". */
     private inner class SingleHolder(private val binding: ItemQuestionSingleBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(index: Int, question: SingleChoice) {
             val group = binding.rgOptions

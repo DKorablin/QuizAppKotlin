@@ -12,7 +12,7 @@ plugins {
     alias(libs.plugins.ktlint) apply false
 }
 
-// Единые настройки статического анализа и компилятора для всех модулей (NFR-8).
+// Единые настройки статического анализа и компилятора для всех модулей.
 subprojects {
     apply(plugin = "io.gitlab.arturbosch.detekt")
     apply(plugin = "org.jlleitschuh.gradle.ktlint")

@@ -6,7 +6,7 @@ import com.dkorablin.quizapp.core.parsing.ErrorKind
 import com.dkorablin.quizapp.core.parsing.TestFormatError
 import com.dkorablin.quizapp.core.time.DurationParts
 
-/** Длительность для карточки теста: «ч мин» или «мин» (FR-2). */
+/** Длительность для карточки теста: "ч мин" или "мин". */
 fun Context.formatDuration(totalSeconds: Int): String {
     val parts = DurationParts.fromSeconds(totalSeconds)
     return if (parts.hours > 0) {
@@ -18,9 +18,9 @@ fun Context.formatDuration(totalSeconds: Int): String {
 
 /**
  * Текст ошибки файла теста для пользователя. Ядро отдаёт только вид ошибки и параметры,
- * а строки берутся из ресурсов (NFR-7).
+ * а строки берутся из ресурсов.
  */
-@Suppress("CyclomaticComplexMethod") // плоское соответствие «вид ошибки → строка», ветвления тривиальны
+@Suppress("CyclomaticComplexMethod") // плоское соответствие "вид ошибки -> строка", ветвления тривиальны
 fun TestFormatError.toMessage(context: Context): String {
     val fieldName = field.orEmpty()
     val detailText = detail.orEmpty()

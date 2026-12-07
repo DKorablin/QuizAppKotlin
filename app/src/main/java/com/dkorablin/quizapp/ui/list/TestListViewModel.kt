@@ -25,12 +25,12 @@ sealed interface TestListItem {
     /** Идентификатор элемента для DiffUtil. */
     val key: String
 
-    /** Корректный тест. [expanded] — развёрнуто ли описание. */
+    /** Корректный тест. [expanded] - развёрнуто ли описание. */
     data class Test(val fileName: String, val test: QuizTest, val expanded: Boolean) : TestListItem {
         override val key: String get() = fileName
     }
 
-    /** Повреждённый файл: неактивная карточка (FR-5). */
+    /** Повреждённый файл: неактивная карточка. */
     data class Corrupted(val fileName: String, val error: TestFormatError) : TestListItem {
         override val key: String get() = fileName
     }
@@ -38,7 +38,7 @@ sealed interface TestListItem {
 
 /** Состояние экрана списка тестов. */
 data class TestListUiState(val isLoading: Boolean = true, val loadFailed: Boolean = false, val items: List<TestListItem> = emptyList()) {
-    /** Нужно ли показать пустое состояние «Нет доступных тестов» (FR-6). */
+    /** Нужно ли показать пустое состояние "Нет доступных тестов". */
     val isEmpty: Boolean get() = !isLoading && !loadFailed && items.isEmpty()
 }
 
@@ -60,7 +60,7 @@ class TestListViewModel(
         load()
     }
 
-    /** Загружает список тестов. Ошибка чтения не роняет приложение, а показывает кнопку «Повторить» (NFR-4). */
+    /** Загружает список тестов. Ошибка чтения не роняет приложение, а показывает кнопку "Повторить". */
     @Suppress("TooGenericExceptionCaught")
     fun load() {
         _state.update { it.copy(isLoading = true, loadFailed = false) }
@@ -81,7 +81,7 @@ class TestListViewModel(
     }
 
     /**
-     * Создаёт сессию для теста из файла [fileName]. Таймер стартует в момент вызова, то есть после подтверждения (FR-7).
+     * Создаёт сессию для теста из файла [fileName]. Таймер стартует в момент вызова.
      *
      * @return `true`, если сессия создана и можно открывать экран теста.
      */

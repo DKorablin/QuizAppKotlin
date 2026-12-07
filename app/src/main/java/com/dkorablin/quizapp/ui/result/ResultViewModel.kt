@@ -20,13 +20,13 @@ sealed interface ResultOutcome {
     /** Сессии нет (например, процесс был выгружен): вернуться к списку. */
     data object NoSession : ResultOutcome
 
-    /** Подсчёт завершился ошибкой (NFR-4): показать экран ошибки. */
+    /** Подсчёт завершился ошибкой: показать экран ошибки. */
     data object Failed : ResultOutcome
 }
 
 /**
- * ViewModel экрана результата. Результат считается один раз при открытии экрана и нигде не сохраняется (FR-26).
- * Выход с экрана уничтожает сессию (FR-25).
+ * ViewModel экрана результата. Результат считается один раз при открытии экрана и нигде не сохраняется.
+ * Выход с экрана уничтожает сессию.
  */
 class ResultViewModel(private val sessionHolder: SessionHolder, scoring: ScoringService) : ViewModel() {
     /** Итог подсчёта. */
@@ -42,11 +42,11 @@ class ResultViewModel(private val sessionHolder: SessionHolder, scoring: Scoring
         _expanded.value = _expanded.value.let { if (index in it) it - index else it + index }
     }
 
-    /** «К списку тестов»: уничтожает сессию и результат. */
+    /** "К списку тестов": уничтожает сессию и результат. */
     fun leave() = sessionHolder.clear()
 
     /**
-     * «Пройти ещё раз»: создаёт новую сессию того же теста; результат прежней прохождения уничтожается.
+     * "Пройти ещё раз": создаёт новую сессию того же теста; результат прежней прохождения уничтожается.
      *
      * @return `false`, если сессии уже нет.
      */

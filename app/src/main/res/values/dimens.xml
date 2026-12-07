@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Минимальная область нажатия (NFR-5). -->
+  <!-- Минимальная область нажатия. -->
   <dimen name="touch_target_min">48dp</dimen>
   <dimen name="screen_padding">16dp</dimen>
   <dimen name="spacing_small">4dp</dimen>

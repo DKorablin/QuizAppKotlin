@@ -54,7 +54,7 @@
       "explanation": "await приостанавливает выполнение async-функции до завершения Promise."
     },
     {
-      "text": "Как в TypeScript описывается тип «массив чисел»?",
+      "text": "Как в TypeScript описывается тип \"массив чисел\"?",
       "options": [
         { "text": "number[]", "isCorrect": true },
         { "text": "[number]" },

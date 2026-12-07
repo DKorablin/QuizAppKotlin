@@ -18,9 +18,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 
-/** Прогресс по тесту: текущий вопрос и статус ответа у каждого номера (FR-9). */
+/** Прогресс по тесту: текущий вопрос и статус ответа у каждого номера. */
 data class RunProgress(val currentIndex: Int, val answered: List<Boolean>) {
-    /** Последний ли вопрос текущий (на нём «Далее» заменяется на «Завершить», FR-12). */
+    /** Последний ли вопрос текущий (на нём "Далее" заменяется на "Завершить"). */
     val isLast: Boolean get() = currentIndex == answered.lastIndex
 }
 
@@ -28,7 +28,7 @@ data class RunProgress(val currentIndex: Int, val answered: List<Boolean>) {
  * Состояние таймера.
  *
  * @property remainingSeconds оставшееся время, секунд (округление вверх).
- * @property isWarning осталось 60 секунд или меньше: таймер выделяется красным (FR-18).
+ * @property isWarning осталось 60 секунд или меньше: таймер выделяется красным.
  */
 data class RunTimer(val remainingSeconds: Long, val isWarning: Boolean)
 
@@ -66,7 +66,7 @@ class TestRunViewModel(private val session: TestSession, private val sessionHold
     /** Одноразовые события. */
     val events: Flow<RunEvent> = _events.receiveAsFlow()
 
-    /** Ответ на вопрос в позиции [index] (для восстановления при возврате к вопросу, FR-11). */
+    /** Ответ на вопрос в позиции [index] (для восстановления при возврате к вопросу). */
     fun answerAt(index: Int): Answer? = session.answerAt(index)
 
     /** Переходит к вопросу [index]. */
@@ -82,7 +82,7 @@ class TestRunViewModel(private val session: TestSession, private val sessionHold
     /** Предыдущий вопрос. */
     fun previous() = goTo(_progress.value.currentIndex - 1)
 
-    /** Выбран единственный вариант radioBox (FR-11: ответ сохраняется сразу). */
+    /** Выбран единственный вариант radioBox (ответ сохраняется сразу). */
     fun selectSingle(index: Int, optionNumber: Int) = saveAnswer(index, Answer.Choice(setOf(optionNumber)))
 
     /** Флажок checkBox переключён. */
@@ -97,7 +97,7 @@ class TestRunViewModel(private val session: TestSession, private val sessionHold
     /** Ответ очищен. */
     fun clearAnswer(index: Int) = saveAnswer(index, Answer.Choice(emptySet()))
 
-    /** Количество вопросов без ответа (для диалога завершения, FR-13). */
+    /** Количество вопросов без ответа (для диалога завершения). */
     fun unansweredCount(): Int = session.unansweredCount()
 
     /** Завершает тест по кнопке и запрашивает показ результата. */
@@ -106,7 +106,7 @@ class TestRunViewModel(private val session: TestSession, private val sessionHold
         requestResult()
     }
 
-    /** Прерывает тест без результата и уничтожает сессию (FR-14). */
+    /** Прерывает тест без результата и уничтожает сессию. */
     fun abort() {
         session.abort()
         sessionHolder.clear()

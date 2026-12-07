@@ -18,7 +18,7 @@ import com.dkorablin.quizapp.ui.common.ConfirmDialogFragment
 import com.dkorablin.quizapp.ui.common.formatDuration
 import kotlinx.coroutines.launch
 
-/** Экран «Список тестов» (стартовый). */
+/** Экран "Список тестов" (стартовый). */
 class TestListFragment : Fragment() {
     private var _binding: FragmentTestListBinding? = null
     private val binding get() = checkNotNull(_binding)
@@ -40,7 +40,7 @@ class TestListFragment : Fragment() {
         binding.rvTests.adapter = adapter
         binding.btnRetry.setOnClickListener { viewModel.load() }
 
-        // Диалог подтверждения старта (FR-7) отвечает через Fragment Result API и переживает поворот.
+        // Диалог подтверждения старта отвечает через Fragment Result API и переживает поворот.
         childFragmentManager.setFragmentResultListener(REQUEST_START, viewLifecycleOwner) { _, result ->
             val fileName = result.getString(KEY_FILE_NAME).orEmpty()
             if (viewModel.startTest(fileName)) {

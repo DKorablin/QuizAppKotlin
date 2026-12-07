@@ -1,6 +1,5 @@
 name: Build, Release
 
-# Запускается только вручную: Actions -> Build, Release -> Run workflow.
 on:
   workflow_dispatch:
     inputs:
@@ -19,7 +18,7 @@ permissions:
 env:
   KEYSTORE_PATH: ${{ github.workspace }}/signing.keystore
   SolutionName: ${{ github.event.repository.name }}
-  MAX_APK_BYTES: 10485760 # NFR-1: APK не больше 10 МБ
+  MAX_APK_BYTES: 10485760 # APK не больше 10 МБ
 
 jobs:
   version:
@@ -99,14 +98,14 @@ jobs:
           echo "Permissions declared in the APK:"
           "$AAPT2" dump permissions "$APK_PATH"
           if "$AAPT2" dump permissions "$APK_PATH" | grep -q "android.permission.INTERNET"; then
-            echo "APK must not request INTERNET (NFR-3)" >&2
+            echo "APK must not request INTERNET" >&2
             exit 1
           fi
 
           SIZE=$(stat -c%s "$APK_PATH")
           echo "APK size: $SIZE bytes (limit $MAX_APK_BYTES)"
           if [ "$SIZE" -gt "$MAX_APK_BYTES" ]; then
-            echo "APK is bigger than 10 MB (NFR-1)" >&2
+            echo "APK is bigger than 10 MB" >&2
             exit 1
           fi
 

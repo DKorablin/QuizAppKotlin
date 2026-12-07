@@ -33,12 +33,11 @@ kover {
     reports {
         filters {
             excludes {
-                // Консольная утилита проверки тестов вызывается из Gradle-задачи validateTests.
                 classes("com.dkorablin.quizapp.core.tools.*")
             }
         }
         verify {
-            rule("Покрытие :core не менее 80% строк (NFR-8)") {
+            rule("Покрытие :core не менее 80% строк") {
                 minBound(80)
             }
         }
