@@ -20,24 +20,24 @@
 | --- | --- |
 | `:core` | Чистый Kotlin/JVM без Android: модель, парсер и валидатор JSON, каталог тестов, сессия, подсчёт результата, нормализация текста |
 | `:app` | Android: Fragment + XML + RecyclerView + ConstraintLayout (`layout-land` для альбомной), ViewModel + StateFlow, Navigation Component |
-| `schema/test.schema.json` | JSON Schema (draft-07) для подсказок в редакторе |
+| `schema/test.schema.json` | JSON Schema для подсказок в редакторе |
 
 Ключевые решения:
 
-- Сессия и результат живут в `SessionHolder` внутри `AppContainer`, а не в `SavedStateHandle`: после выгрузки процесса приложение возвращается к списку (FR-26).
+- Сессия и результат живут в `SessionHolder` внутри `AppContainer`, а не в `SavedStateHandle`: после выгрузки процесса приложение возвращается к списку.
 - Ядро возвращает структурные ошибки (`ErrorKind`), строки берутся из ресурсов приложения.
 - Проходной порог сравнивается до округления: `correct * 100 >= passPercent * total`.
 
 ## Требования для сборки
 
-- JDK 17 или новее (проверено на 21).
+- JDK 17 или новее.
 - Android SDK с платформой 36 и build-tools 36; путь в `local.properties` (`sdk.dir=...`) или в `ANDROID_HOME`.
 - Gradle ставить не нужно: используется wrapper.
 
 ## Команды
 
 ```powershell
-# Проверки качества и тесты ядра (ktlint, detekt, JUnit 5, порог покрытия Kover 80%)
+# Проверки качества и тесты ядра
 .\gradlew.bat ktlintCheck detekt :core:test :core:koverVerify
 
 # Отчёт покрытия: core/build/reports/kover/html/index.html
@@ -49,15 +49,13 @@
 # Debug APK
 .\gradlew.bat :app:assembleDebug
 
-# Unit-тесты приложения и Espresso-тесты (нужен эмулятор или устройство)
+# Unit-тесты приложения и Espresso-тесты
 .\gradlew.bat :app:testDebugUnitTest
 .\gradlew.bat :app:connectedDebugAndroidTest
 
-# Release APK (R8 + сжатие ресурсов); без ключа получается неподписанный
+# Release APK
 .\gradlew.bat :app:assembleRelease
 ```
-
-Версия задаётся свойствами `-PappVersionName=1.2.3 -PappVersionCode=42` (по умолчанию значения из `gradle.properties`).
 
 ## Подпись Release
 
@@ -69,17 +67,16 @@
 | `ANDROID_KEYSTORE_PASSWORD` | пароль хранилища |
 | `ANDROID_KEY_ALIAS` | алиас ключа |
 | `ANDROID_KEY_PASSWORD` | пароль ключа |
+| `DEPLOYMENT_TOKEN` | PAT с правом записи в `DKorablin/DKorablin.github.io` |
 
 Создание ключа и значение для секрета:
 
 ```powershell
 keytool -genkeypair -v -keystore quizapp.keystore -alias quizapp -keyalg RSA -keysize 2048 -validity 10000
 
-# Значение секрета ANDROID_KEYSTORE (Base64 без переносов)
+# Значение секрета ANDROID_KEYSTORE (Base64)
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("quizapp.keystore")) | Set-Clipboard
 ```
-
-Сохраните файл ключа и пароли в надёжном месте: без них нельзя выпустить обновление с той же подписью.
 
 ## CI/CD: релиз вручную
 
@@ -87,33 +84,14 @@ Workflow `Build, Release` (`.github/workflows/release.yml`) запускаетс
 
 Параметры запуска:
 
-- `newVersion` — необязательно; если пусто, версия увеличивается автоматически (`nickkostov/github-tag-action`).
+- `newVersion` — необязательно; если пусто, версия увеличивается автоматически.
 - `javaVersion` — версия Temurin JDK (по умолчанию `17`).
-
-Что делает workflow:
-
-1. **version** — создаёт тег и вычисляет новую версию.
-2. **build** — `ktlintCheck`, `detekt`, `:core:test`, `:core:koverVerify`, `validateTests`; декодирует ключ из секрета, собирает подписанный `assembleRelease` с `-PappVersionName` и `-PappVersionCode=<номер запуска>`, удаляет ключ с диска, проверяет по `aapt2` отсутствие `INTERNET` и размер до 10 МБ, выкладывает артефакт `apk`.
-3. **deploy_to_pages** — `GitHubPages.yml` копирует APK в `DKorablin/DKorablin.github.io` (каталог `QuizAppKotlin/<тег>/`), обновляет `_data/QuizAppKotlin.yml` и копирует этот README.
-4. **failure_cleanup** — если сборка упала, удаляет созданный тег.
-
-GitHub Release не создаётся, чтобы не расходовать хранилище приватного репозитория. Старые релизы и теги (если появятся) можно убрать вручную workflow `Cleanup Old Releases`.
-
-Секреты репозитория (**Settings → Secrets and variables → Actions**):
-
-| Секрет | Значение |
-| --- | --- |
-| `ANDROID_KEYSTORE` | файл ключа в Base64 |
-| `ANDROID_KEYSTORE_PASSWORD` | пароль хранилища |
-| `ANDROID_KEY_ALIAS` | алиас ключа |
-| `ANDROID_KEY_PASSWORD` | пароль ключа |
-| `DEPLOYMENT_TOKEN` | PAT с правом записи в `DKorablin/DKorablin.github.io` |
 
 ## Установка APK
 
 1. Скачайте `QuizAppKotlin-<ветка>.apk` со страницы релизов на GitHub Pages.
 2. Разрешите установку из неизвестных источников для приложения, через которое открываете файл.
-3. Откройте APK и подтвердите установку. Минимальная версия Android — 7.0 (API 24).
+3. Откройте APK и подтвердите установку. Минимальная версия Android — 7.0.
 
 Через `adb`: `adb install -r QuizAppKotlin-main.apk`.
 
@@ -157,12 +135,12 @@ GitHub Release не создаётся, чтобы не расходовать �
 
 | Поле | Обязательно | Описание |
 | --- | --- | --- |
-| `schemaVersion` | да | Версия формата, сейчас `1` |
+| `schemaVersion` | да | Версия формата (`1`) |
 | `id` | да | Уникальный идентификатор теста. При дубликате корректным остаётся первый файл по имени, остальные считаются повреждёнными |
 | `title` | да | Название в списке, до 120 символов |
 | `description` | нет | Описание до 1000 символов, в списке сворачивается до трёх строк |
 | `timeLimitSeconds` | да | Время на тест, секунд: от 60 до 86400 |
-| `passPercent` | да | Проходной порог, от 1 до 100 |
+| `passPercent` | да | Проходной порог (%), от 1 до 100 |
 | `order` | нет | Порядок в списке: сначала по `order`, затем по названию; тесты без `order` идут после |
 | `shuffleQuestions`, `shuffleOptions` | нет | Перемешивать вопросы и варианты (по умолчанию нет) |
 | `showCorrectAnswers` | нет | Показывать правильные ответы и пояснения на экране результата |

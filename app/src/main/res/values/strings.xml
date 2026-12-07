@@ -83,6 +83,13 @@
   <string name="result_explanation">Пояснение</string>
   <string name="result_no_answer">нет ответа</string>
   <string name="result_details_format">%1$s: %2$s</string>
+  <string name="result_share">Поделиться результатом</string>
+  <string name="result_share_chooser">Поделиться результатом через…</string>
+  <string name="result_share_subject">Результат теста «%1$s»</string>
+  <string name="result_share_title">Тест «%1$s»</string>
+  <string name="result_share_questions_title">Вопросы:</string>
+  <string name="result_share_question_line">%1$d. %2$s</string>
+  <string name="result_share_no_app">Нет приложений для отправки результата</string>
   <string name="result_expand">Показать разбор</string>
   <string name="result_collapse">Скрыть разбор</string>
 

@@ -1,9 +1,12 @@
 package com.dkorablin.quizapp.ui.result
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -49,6 +52,7 @@ class ResultFragment : Fragment() {
         binding.rvResult.adapter = adapter
 
         binding.btnToList.setOnClickListener { leaveToList() }
+        binding.btnShare.setOnClickListener { shareResult(result) }
         binding.btnRetry.setOnClickListener {
             if (viewModel.restart()) {
                 findNavController().navigate(R.id.action_result_to_run)
@@ -56,7 +60,7 @@ class ResultFragment : Fragment() {
                 leaveToList()
             }
         }
-        // Системная «Назад» ведёт к списку и тоже уничтожает результат (FR-25).
+        // Системная «Назад» ведёт к списку и тоже уничтожает результат.
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { leaveToList() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -69,6 +73,21 @@ class ResultFragment : Fragment() {
     private fun buildItems(result: TestResult, expanded: Set<Int>): List<ResultListItem> {
         val rows = result.items.map { ResultListItem.Row(it, result.showCorrectAnswers, it.index in expanded) }
         return listOf<ResultListItem>(ResultListItem.Header(result)) + rows
+    }
+
+    /** Отправляет текст результата в выбранное приложение. */
+    private fun shareResult(result: TestResult) {
+        val context = requireContext()
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, result.shareSubject(context))
+            putExtra(Intent.EXTRA_TEXT, result.shareText(context))
+        }
+        try {
+            startActivity(Intent.createChooser(send, getString(R.string.result_share_chooser)))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(context, R.string.result_share_no_app, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun leaveToList() {
