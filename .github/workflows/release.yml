@@ -116,16 +116,38 @@ jobs:
           name: apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
-          retention-days: 1 # only needed until deploy_to_pages copies it; keeps Actions storage usage low
 
-  deploy_to_pages:
+  # Publishing to github.io is disabled; the APK is published to the repository Releases section instead.
+  # deploy_to_pages:
+  #   needs: [version, build]
+  #   uses: ./.github/workflows/GitHubPages.yml
+  #   with:
+  #     tag_name: ${{ needs.version.outputs.new_tag }}
+  #     artifact_name: apk
+  #   secrets:
+  #     DEPLOYMENT_TOKEN: ${{ secrets.DEPLOYMENT_TOKEN }}
+
+  release:
+    name: Publish GitHub Release
     needs: [version, build]
-    uses: ./.github/workflows/GitHubPages.yml
-    with:
-      tag_name: ${{ needs.version.outputs.new_tag }}
-      artifact_name: apk
-    secrets:
-      DEPLOYMENT_TOKEN: ${{ secrets.DEPLOYMENT_TOKEN }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: apk
+          path: release_assets
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.version.outputs.new_tag }}
+          CHANGELOG: ${{ needs.version.outputs.changelog }}
+        run: |
+          gh release create "$TAG" release_assets/* \
+            --repo "${{ github.repository }}" \
+            --title "$TAG" \
+            --notes "$CHANGELOG"
 
   failure_cleanup:
     name: Cleanup Tag On Failure
