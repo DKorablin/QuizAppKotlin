@@ -116,6 +116,11 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.contrib)
 }
 
+// SchemaTest сравнивает сущности Room с этим файлом, поэтому его правка должна перезапускать тесты.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.layout.projectDirectory.file("database/schema.sql"))
+}
+
 // region validateTests
 // Проверяет JSON-файлы из assets/tests теми же правилами, что и приложение. Некорректный файл останавливает сборку,
 // поэтому в APK попадают только корректные тесты.

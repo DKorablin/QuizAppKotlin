@@ -1,0 +1,1265 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "98e8f15f9912783e437a70fac430945d",
+    "entities": [
+      {
+        "tableName": "Roles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Code` TEXT NOT NULL, `Name` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "code",
+            "columnName": "Code",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Roles_Code",
+            "unique": true,
+            "columnNames": [
+              "Code"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_Roles_Code` ON `${TABLE_NAME}` (`Code`)"
+          }
+        ]
+      },
+      {
+        "tableName": "Users",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `RoleId` INTEGER NOT NULL, `Login` TEXT NOT NULL COLLATE NOCASE, `FullName` TEXT NOT NULL, `PasswordHash` TEXT NOT NULL, `PasswordSalt` TEXT NOT NULL, `MustChangePassword` INTEGER NOT NULL, `IsBlocked` INTEGER NOT NULL, `CreatedAt` INTEGER NOT NULL, FOREIGN KEY(`RoleId`) REFERENCES `Roles`(`Id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "roleId",
+            "columnName": "RoleId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "login",
+            "columnName": "Login",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fullName",
+            "columnName": "FullName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "passwordHash",
+            "columnName": "PasswordHash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "passwordSalt",
+            "columnName": "PasswordSalt",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mustChangePassword",
+            "columnName": "MustChangePassword",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isBlocked",
+            "columnName": "IsBlocked",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "CreatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Users_Login",
+            "unique": true,
+            "columnNames": [
+              "Login"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_Users_Login` ON `${TABLE_NAME}` (`Login`)"
+          },
+          {
+            "name": "index_Users_RoleId",
+            "unique": false,
+            "columnNames": [
+              "RoleId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Users_RoleId` ON `${TABLE_NAME}` (`RoleId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Roles",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "RoleId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "Languages",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Languages_Name",
+            "unique": true,
+            "columnNames": [
+              "Name"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_Languages_Name` ON `${TABLE_NAME}` (`Name`)"
+          }
+        ]
+      },
+      {
+        "tableName": "Topics",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `LanguageId` INTEGER, `Name` TEXT NOT NULL, FOREIGN KEY(`LanguageId`) REFERENCES `Languages`(`Id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "languageId",
+            "columnName": "LanguageId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Topics_LanguageId_Name",
+            "unique": true,
+            "columnNames": [
+              "LanguageId",
+              "Name"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_Topics_LanguageId_Name` ON `${TABLE_NAME}` (`LanguageId`, `Name`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Languages",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "LanguageId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "Sources",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Name` TEXT NOT NULL, `Owner` TEXT NOT NULL, `Repo` TEXT NOT NULL, `Branch` TEXT NOT NULL, `Path` TEXT NOT NULL, `LastSyncAt` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "owner",
+            "columnName": "Owner",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repo",
+            "columnName": "Repo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "branch",
+            "columnName": "Branch",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "path",
+            "columnName": "Path",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastSyncAt",
+            "columnName": "LastSyncAt",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Sources_Owner_Repo_Branch_Path",
+            "unique": true,
+            "columnNames": [
+              "Owner",
+              "Repo",
+              "Branch",
+              "Path"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_Sources_Owner_Repo_Branch_Path` ON `${TABLE_NAME}` (`Owner`, `Repo`, `Branch`, `Path`)"
+          }
+        ]
+      },
+      {
+        "tableName": "Tests",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ExternalId` TEXT NOT NULL, `TopicId` INTEGER NOT NULL, `AuthorId` INTEGER NOT NULL, `SourceId` INTEGER, `RemoteSha` TEXT, `Title` TEXT NOT NULL, `Description` TEXT, `TimeLimitSeconds` INTEGER NOT NULL, `PassPercent` INTEGER NOT NULL, `SortOrder` INTEGER, `ShuffleQuestions` INTEGER NOT NULL, `ShuffleOptions` INTEGER NOT NULL, `ShowCorrectAnswers` INTEGER NOT NULL, `Status` TEXT NOT NULL, `CoverPath` TEXT, `CreatedAt` INTEGER NOT NULL, `UpdatedAt` INTEGER NOT NULL, FOREIGN KEY(`TopicId`) REFERENCES `Topics`(`Id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`AuthorId`) REFERENCES `Users`(`Id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`SourceId`) REFERENCES `Sources`(`Id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "externalId",
+            "columnName": "ExternalId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "topicId",
+            "columnName": "TopicId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "authorId",
+            "columnName": "AuthorId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceId",
+            "columnName": "SourceId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "remoteSha",
+            "columnName": "RemoteSha",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "Title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "Description",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "timeLimitSeconds",
+            "columnName": "TimeLimitSeconds",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "passPercent",
+            "columnName": "PassPercent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sortOrder",
+            "columnName": "SortOrder",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "shuffleQuestions",
+            "columnName": "ShuffleQuestions",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "shuffleOptions",
+            "columnName": "ShuffleOptions",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "showCorrectAnswers",
+            "columnName": "ShowCorrectAnswers",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "Status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "coverPath",
+            "columnName": "CoverPath",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "CreatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "UpdatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Tests_ExternalId",
+            "unique": true,
+            "columnNames": [
+              "ExternalId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_Tests_ExternalId` ON `${TABLE_NAME}` (`ExternalId`)"
+          },
+          {
+            "name": "index_Tests_TopicId",
+            "unique": false,
+            "columnNames": [
+              "TopicId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Tests_TopicId` ON `${TABLE_NAME}` (`TopicId`)"
+          },
+          {
+            "name": "index_Tests_AuthorId",
+            "unique": false,
+            "columnNames": [
+              "AuthorId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Tests_AuthorId` ON `${TABLE_NAME}` (`AuthorId`)"
+          },
+          {
+            "name": "index_Tests_SourceId",
+            "unique": false,
+            "columnNames": [
+              "SourceId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Tests_SourceId` ON `${TABLE_NAME}` (`SourceId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Topics",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "TopicId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          },
+          {
+            "table": "Users",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "AuthorId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          },
+          {
+            "table": "Sources",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "SourceId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "QuestionTypes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Code` TEXT NOT NULL, `Name` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "code",
+            "columnName": "Code",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_QuestionTypes_Code",
+            "unique": true,
+            "columnNames": [
+              "Code"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_QuestionTypes_Code` ON `${TABLE_NAME}` (`Code`)"
+          }
+        ]
+      },
+      {
+        "tableName": "Questions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TestId` INTEGER NOT NULL, `TypeId` INTEGER NOT NULL, `Position` INTEGER NOT NULL, `Text` TEXT NOT NULL, `Explanation` TEXT, `CaseSensitive` INTEGER NOT NULL, `Placeholder` TEXT, FOREIGN KEY(`TestId`) REFERENCES `Tests`(`Id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`TypeId`) REFERENCES `QuestionTypes`(`Id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "testId",
+            "columnName": "TestId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "typeId",
+            "columnName": "TypeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "Position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "text",
+            "columnName": "Text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "explanation",
+            "columnName": "Explanation",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "caseSensitive",
+            "columnName": "CaseSensitive",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "placeholder",
+            "columnName": "Placeholder",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Questions_TestId",
+            "unique": false,
+            "columnNames": [
+              "TestId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Questions_TestId` ON `${TABLE_NAME}` (`TestId`)"
+          },
+          {
+            "name": "index_Questions_TypeId",
+            "unique": false,
+            "columnNames": [
+              "TypeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Questions_TypeId` ON `${TABLE_NAME}` (`TypeId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Tests",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "TestId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          },
+          {
+            "table": "QuestionTypes",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "TypeId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "Options",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `QuestionId` INTEGER NOT NULL, `Position` INTEGER NOT NULL, `Text` TEXT NOT NULL, `IsCorrect` INTEGER NOT NULL, FOREIGN KEY(`QuestionId`) REFERENCES `Questions`(`Id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "questionId",
+            "columnName": "QuestionId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "Position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "text",
+            "columnName": "Text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isCorrect",
+            "columnName": "IsCorrect",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Options_QuestionId",
+            "unique": false,
+            "columnNames": [
+              "QuestionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Options_QuestionId` ON `${TABLE_NAME}` (`QuestionId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Questions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "QuestionId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "AcceptedAnswers",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `QuestionId` INTEGER NOT NULL, `Position` INTEGER NOT NULL, `Text` TEXT NOT NULL, FOREIGN KEY(`QuestionId`) REFERENCES `Questions`(`Id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "questionId",
+            "columnName": "QuestionId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "Position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "text",
+            "columnName": "Text",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_AcceptedAnswers_QuestionId",
+            "unique": false,
+            "columnNames": [
+              "QuestionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_AcceptedAnswers_QuestionId` ON `${TABLE_NAME}` (`QuestionId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Questions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "QuestionId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "Attempts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `UserId` INTEGER NOT NULL, `TestId` INTEGER, `TestTitle` TEXT NOT NULL, `PassPercent` INTEGER NOT NULL, `ShowCorrectAnswers` INTEGER NOT NULL, `TotalCount` INTEGER NOT NULL, `CorrectCount` INTEGER NOT NULL, `IncorrectCount` INTEGER NOT NULL, `UnansweredCount` INTEGER NOT NULL, `Percent` INTEGER NOT NULL, `IsPassed` INTEGER NOT NULL, `IsTimedOut` INTEGER NOT NULL, `StartedAt` INTEGER NOT NULL, `ElapsedMillis` INTEGER NOT NULL, `TeacherComment` TEXT, FOREIGN KEY(`UserId`) REFERENCES `Users`(`Id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`TestId`) REFERENCES `Tests`(`Id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "testId",
+            "columnName": "TestId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "testTitle",
+            "columnName": "TestTitle",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "passPercent",
+            "columnName": "PassPercent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "showCorrectAnswers",
+            "columnName": "ShowCorrectAnswers",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalCount",
+            "columnName": "TotalCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "correctCount",
+            "columnName": "CorrectCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "incorrectCount",
+            "columnName": "IncorrectCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unansweredCount",
+            "columnName": "UnansweredCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "percent",
+            "columnName": "Percent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isPassed",
+            "columnName": "IsPassed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isTimedOut",
+            "columnName": "IsTimedOut",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startedAt",
+            "columnName": "StartedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "elapsedMillis",
+            "columnName": "ElapsedMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "teacherComment",
+            "columnName": "TeacherComment",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Attempts_UserId",
+            "unique": false,
+            "columnNames": [
+              "UserId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Attempts_UserId` ON `${TABLE_NAME}` (`UserId`)"
+          },
+          {
+            "name": "index_Attempts_TestId",
+            "unique": false,
+            "columnNames": [
+              "TestId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Attempts_TestId` ON `${TABLE_NAME}` (`TestId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Users",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "UserId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          },
+          {
+            "table": "Tests",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "TestId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "AttemptAnswers",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `AttemptId` INTEGER NOT NULL, `QuestionId` INTEGER, `TypeId` INTEGER NOT NULL, `Position` INTEGER NOT NULL, `QuestionNumber` INTEGER NOT NULL, `QuestionText` TEXT NOT NULL, `Explanation` TEXT, `AnswerText` TEXT, `CorrectText` TEXT, `Status` TEXT NOT NULL, FOREIGN KEY(`AttemptId`) REFERENCES `Attempts`(`Id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`QuestionId`) REFERENCES `Questions`(`Id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`TypeId`) REFERENCES `QuestionTypes`(`Id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "attemptId",
+            "columnName": "AttemptId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "questionId",
+            "columnName": "QuestionId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "typeId",
+            "columnName": "TypeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "Position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "questionNumber",
+            "columnName": "QuestionNumber",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "questionText",
+            "columnName": "QuestionText",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "explanation",
+            "columnName": "Explanation",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "answerText",
+            "columnName": "AnswerText",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "correctText",
+            "columnName": "CorrectText",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "Status",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_AttemptAnswers_AttemptId",
+            "unique": false,
+            "columnNames": [
+              "AttemptId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_AttemptAnswers_AttemptId` ON `${TABLE_NAME}` (`AttemptId`)"
+          },
+          {
+            "name": "index_AttemptAnswers_QuestionId",
+            "unique": false,
+            "columnNames": [
+              "QuestionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_AttemptAnswers_QuestionId` ON `${TABLE_NAME}` (`QuestionId`)"
+          },
+          {
+            "name": "index_AttemptAnswers_TypeId",
+            "unique": false,
+            "columnNames": [
+              "TypeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_AttemptAnswers_TypeId` ON `${TABLE_NAME}` (`TypeId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Attempts",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "AttemptId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          },
+          {
+            "table": "Questions",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "QuestionId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          },
+          {
+            "table": "QuestionTypes",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "TypeId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "AttemptAnswerOptions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `AttemptAnswerId` INTEGER NOT NULL, `OptionId` INTEGER, `Position` INTEGER NOT NULL, `Text` TEXT NOT NULL, `IsSelected` INTEGER NOT NULL, `IsCorrect` INTEGER NOT NULL, FOREIGN KEY(`AttemptAnswerId`) REFERENCES `AttemptAnswers`(`Id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`OptionId`) REFERENCES `Options`(`Id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "attemptAnswerId",
+            "columnName": "AttemptAnswerId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "optionId",
+            "columnName": "OptionId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "Position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "text",
+            "columnName": "Text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isSelected",
+            "columnName": "IsSelected",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isCorrect",
+            "columnName": "IsCorrect",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_AttemptAnswerOptions_AttemptAnswerId",
+            "unique": false,
+            "columnNames": [
+              "AttemptAnswerId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_AttemptAnswerOptions_AttemptAnswerId` ON `${TABLE_NAME}` (`AttemptAnswerId`)"
+          },
+          {
+            "name": "index_AttemptAnswerOptions_OptionId",
+            "unique": false,
+            "columnNames": [
+              "OptionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_AttemptAnswerOptions_OptionId` ON `${TABLE_NAME}` (`OptionId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "AttemptAnswers",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "AttemptAnswerId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          },
+          {
+            "table": "Options",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "OptionId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "SyncLog",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `SourceId` INTEGER NOT NULL, `UserId` INTEGER NOT NULL, `StartedAt` INTEGER NOT NULL, `FinishedAt` INTEGER, `Added` INTEGER NOT NULL, `Updated` INTEGER NOT NULL, `Skipped` INTEGER NOT NULL, `Failed` INTEGER NOT NULL, `Message` TEXT, FOREIGN KEY(`SourceId`) REFERENCES `Sources`(`Id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`UserId`) REFERENCES `Users`(`Id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceId",
+            "columnName": "SourceId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startedAt",
+            "columnName": "StartedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "finishedAt",
+            "columnName": "FinishedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "added",
+            "columnName": "Added",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updated",
+            "columnName": "Updated",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "skipped",
+            "columnName": "Skipped",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "failed",
+            "columnName": "Failed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "message",
+            "columnName": "Message",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_SyncLog_SourceId",
+            "unique": false,
+            "columnNames": [
+              "SourceId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_SyncLog_SourceId` ON `${TABLE_NAME}` (`SourceId`)"
+          },
+          {
+            "name": "index_SyncLog_UserId",
+            "unique": false,
+            "columnNames": [
+              "UserId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_SyncLog_UserId` ON `${TABLE_NAME}` (`UserId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Sources",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "SourceId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          },
+          {
+            "table": "Users",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "UserId"
+            ],
+            "referencedColumns": [
+              "Id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '98e8f15f9912783e437a70fac430945d')"
+    ]
+  }
+}
