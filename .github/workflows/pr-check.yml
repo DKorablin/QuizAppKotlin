@@ -1,8 +1,6 @@
 name: PR Check
 
 on:
-  push:
-    branches: [ develop ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
