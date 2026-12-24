@@ -31,6 +31,18 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
+        with:
+          # По умолчанию кэш сохраняется только в main, и каждый запуск для PR скачивал бы все зависимости заново.
+          # Maven Central отвечает на частые загрузки ошибкой 429.
+          cache-read-only: false
+
+      - name: Cache Robolectric Android image
+        # Образ Android (около 145 МБ) Robolectric скачивает сам, в кэш Gradle он не попадает.
+        uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml', 'app/src/test/resources/robolectric.properties') }}
+          restore-keys: robolectric-
 
       - name: Lint, test and verify coverage
         # ktlint, detekt, unit-тесты :core и :app, порог покрытия Kover (80%) и проверка JSON-файлов тестов.
