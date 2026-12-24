@@ -3,6 +3,12 @@ package com.dkorablin.quizapp.data.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.dkorablin.quizapp.data.db.dao.LanguageDao
+import com.dkorablin.quizapp.data.db.dao.QuestionTypeDao
+import com.dkorablin.quizapp.data.db.dao.RoleDao
+import com.dkorablin.quizapp.data.db.dao.SourceDao
+import com.dkorablin.quizapp.data.db.dao.TopicDao
+import com.dkorablin.quizapp.data.db.dao.UserDao
 import com.dkorablin.quizapp.data.db.entity.AcceptedAnswerEntity
 import com.dkorablin.quizapp.data.db.entity.AttemptAnswerEntity
 import com.dkorablin.quizapp.data.db.entity.AttemptAnswerOptionEntity
@@ -44,4 +50,22 @@ import com.dkorablin.quizapp.data.db.entity.UserEntity
     exportSchema = true
 )
 @TypeConverters(Converters::class)
-abstract class AppDatabase : RoomDatabase()
+abstract class AppDatabase : RoomDatabase() {
+    /** Роли. */
+    abstract fun roleDao(): RoleDao
+
+    /** Учётные записи. */
+    abstract fun userDao(): UserDao
+
+    /** Языки. */
+    abstract fun languageDao(): LanguageDao
+
+    /** Темы. */
+    abstract fun topicDao(): TopicDao
+
+    /** Источники тестов. */
+    abstract fun sourceDao(): SourceDao
+
+    /** Типы вопросов. */
+    abstract fun questionTypeDao(): QuestionTypeDao
+}

@@ -1,0 +1,67 @@
+package com.dkorablin.quizapp.data.db.dao
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.dkorablin.quizapp.data.db.DatabaseRule
+import com.dkorablin.quizapp.data.db.entity.RoleEntity
+import com.dkorablin.quizapp.data.db.entity.UserRole
+import com.dkorablin.quizapp.data.db.isRejected
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Проверяет DAO ролей и пользователей на базе в памяти. */
+@RunWith(AndroidJUnit4::class)
+class UserDaosTest {
+    @get:Rule
+    val database = DatabaseRule()
+
+    private val users get() = database.db.userDao()
+    private val roles get() = database.db.roleDao()
+
+    @Test
+    fun `роли читаются по коду, повтор кода отклоняется`(): Unit = runBlocking {
+        UserRole.entries.forEach { roles.insert(RoleEntity(code = it, name = it.code)) }
+        assertEquals(UserRole.entries.toList(), roles.getAll().map { it.code })
+        assertEquals(UserRole.ADMIN, roles.findByCode(UserRole.ADMIN)?.code)
+        assertTrue(isRejected { roles.insert(RoleEntity(code = UserRole.ADMIN, name = "Повтор")) })
+    }
+
+    @Test
+    fun `логин ищется без учёта регистра и не повторяется`(): Unit = runBlocking {
+        val id = database.addUser("Teacher")
+        val found = users.findByLogin("teacher")
+        assertEquals(id, found?.user?.id)
+        assertEquals(UserRole.TEACHER, found?.role)
+        assertNull(users.findByLogin("нет такого"))
+        assertTrue(isRejected { database.addUser("TEACHER") })
+    }
+
+    @Test
+    fun `изменения пользователя видны в списке`(): Unit = runBlocking {
+        val studentId = database.addUser("student", UserRole.STUDENT)
+        database.addUser("admin", UserRole.ADMIN)
+        val teacherRole = roles.insert(RoleEntity(code = UserRole.TEACHER, name = "Преподаватель"))
+
+        val student = checkNotNull(users.findById(studentId)).user
+        assertEquals(1, users.update(student.copy(roleId = teacherRole, isBlocked = true)))
+
+        val list = users.observeAll().first()
+        assertEquals(listOf("admin", "student"), list.map { it.user.login })
+        assertEquals(UserRole.TEACHER, list.last().role)
+        assertTrue(list.last().user.isBlocked)
+    }
+
+    @Test
+    fun `заблокированные администраторы не считаются действующими`(): Unit = runBlocking {
+        database.addUser("admin", UserRole.ADMIN)
+        database.addUser("old", UserRole.ADMIN, isBlocked = true)
+        database.addUser("student", UserRole.STUDENT)
+        assertEquals(1, users.countActive(UserRole.ADMIN))
+        assertEquals(0, users.countActive(UserRole.TEACHER))
+    }
+}
