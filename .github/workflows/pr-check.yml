@@ -1,12 +1,15 @@
 name: PR Check
 
 on:
+  push:
+    branches: [ develop ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
 
 concurrency:
-  group: pr-check-${{ github.event.pull_request.number }}
+  # При push номера PR нет, поэтому запуски группируются по ветке.
+  group: pr-check-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
