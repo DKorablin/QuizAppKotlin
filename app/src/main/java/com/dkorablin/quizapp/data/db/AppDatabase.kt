@@ -3,10 +3,18 @@ package com.dkorablin.quizapp.data.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.dkorablin.quizapp.data.db.dao.AcceptedAnswerDao
+import com.dkorablin.quizapp.data.db.dao.AttemptAnswerDao
+import com.dkorablin.quizapp.data.db.dao.AttemptAnswerOptionDao
+import com.dkorablin.quizapp.data.db.dao.AttemptDao
 import com.dkorablin.quizapp.data.db.dao.LanguageDao
+import com.dkorablin.quizapp.data.db.dao.OptionDao
+import com.dkorablin.quizapp.data.db.dao.QuestionDao
 import com.dkorablin.quizapp.data.db.dao.QuestionTypeDao
 import com.dkorablin.quizapp.data.db.dao.RoleDao
 import com.dkorablin.quizapp.data.db.dao.SourceDao
+import com.dkorablin.quizapp.data.db.dao.SyncLogDao
+import com.dkorablin.quizapp.data.db.dao.TestDao
 import com.dkorablin.quizapp.data.db.dao.TopicDao
 import com.dkorablin.quizapp.data.db.dao.UserDao
 import com.dkorablin.quizapp.data.db.entity.AcceptedAnswerEntity
@@ -68,4 +76,28 @@ abstract class AppDatabase : RoomDatabase() {
 
     /** Типы вопросов. */
     abstract fun questionTypeDao(): QuestionTypeDao
+
+    /** Тесты. */
+    abstract fun testDao(): TestDao
+
+    /** Вопросы. */
+    abstract fun questionDao(): QuestionDao
+
+    /** Варианты ответа. */
+    abstract fun optionDao(): OptionDao
+
+    /** Допустимые ответы textBox. */
+    abstract fun acceptedAnswerDao(): AcceptedAnswerDao
+
+    /** Попытки. */
+    abstract fun attemptDao(): AttemptDao
+
+    /** Ответы попыток. */
+    abstract fun attemptAnswerDao(): AttemptAnswerDao
+
+    /** Снимки вариантов в попытках. */
+    abstract fun attemptAnswerOptionDao(): AttemptAnswerOptionDao
+
+    /** Журнал импорта. */
+    abstract fun syncLogDao(): SyncLogDao
 }

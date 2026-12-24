@@ -4,7 +4,14 @@ import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.dkorablin.quizapp.data.db.entity.OptionEntity
+import com.dkorablin.quizapp.data.db.entity.QuestionEntity
+import com.dkorablin.quizapp.data.db.entity.QuestionTypeCode
+import com.dkorablin.quizapp.data.db.entity.QuestionTypeEntity
 import com.dkorablin.quizapp.data.db.entity.RoleEntity
+import com.dkorablin.quizapp.data.db.entity.TestEntity
+import com.dkorablin.quizapp.data.db.entity.TestStatus
+import com.dkorablin.quizapp.data.db.entity.TopicEntity
 import com.dkorablin.quizapp.data.db.entity.UserEntity
 import com.dkorablin.quizapp.data.db.entity.UserRole
 import org.junit.rules.ExternalResource
@@ -39,16 +46,52 @@ class DatabaseRule : ExternalResource() {
         )
     }
 
-    /** Добавляет тест с заполненными обязательными полями. */
-    fun addTest(externalId: String, topicId: Long, authorId: Long, sourceId: Long? = null) {
-        db.openHelper.writableDatabase.execSQL(
-            """
-            INSERT INTO Tests (ExternalId, TopicId, AuthorId, SourceId, Title, TimeLimitSeconds, PassPercent,
-                ShuffleQuestions, ShuffleOptions, ShowCorrectAnswers, Status, CreatedAt, UpdatedAt)
-            VALUES (?, ?, ?, ?, 'Тест', 600, 70, 0, 0, 1, 'draft', 0, 0)
-            """,
-            arrayOf<Any?>(externalId, topicId, authorId, sourceId)
+    /** Добавляет тест с заполненными обязательными полями и возвращает его идентификатор. */
+    suspend fun addTest(
+        externalId: String,
+        topicId: Long,
+        authorId: Long,
+        sourceId: Long? = null,
+        status: TestStatus = TestStatus.DRAFT,
+        sortOrder: Int? = null
+    ): Long = db.testDao().insert(
+        TestEntity(
+            externalId = externalId,
+            topicId = topicId,
+            authorId = authorId,
+            sourceId = sourceId,
+            title = externalId,
+            description = null,
+            timeLimitSeconds = 600,
+            passPercent = 70,
+            sortOrder = sortOrder,
+            shuffleQuestions = false,
+            shuffleOptions = false,
+            showCorrectAnswers = true,
+            status = status,
+            createdAt = 0,
+            updatedAt = 0
         )
+    )
+
+    /** Добавляет тему без языка и возвращает её идентификатор. */
+    suspend fun addTopic(name: String = "Тема"): Long = db.topicDao().insert(TopicEntity(languageId = null, name = name))
+
+    /** Добавляет вопрос с двумя вариантами (первый правильный) и возвращает его идентификатор. */
+    suspend fun addQuestion(testId: Long, position: Int = 1): Long {
+        val types = db.questionTypeDao()
+        val typeId = types.findByCode(QuestionTypeCode.RADIO_BOX)?.id
+            ?: types.insert(QuestionTypeEntity(code = QuestionTypeCode.RADIO_BOX, name = "Один ответ"))
+        val id = db.questionDao().insert(
+            QuestionEntity(testId = testId, typeId = typeId, position = position, text = "Вопрос $position")
+        )
+        db.optionDao().insertAll(
+            listOf(
+                OptionEntity(questionId = id, position = 1, text = "Да", isCorrect = true),
+                OptionEntity(questionId = id, position = 2, text = "Нет", isCorrect = false)
+            )
+        )
+        return id
     }
 }
 
