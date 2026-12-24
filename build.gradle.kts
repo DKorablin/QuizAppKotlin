@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.room) apply false
     alias(libs.plugins.kover) apply false
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.ktlint) apply false
@@ -27,6 +29,10 @@ subprojects {
     extensions.configure<KtlintExtension> {
         android.set(true)
         ignoreFailures.set(false)
+        // Код, сгенерированный KSP (Room), стилю проекта не подчиняется.
+        filter {
+            exclude { element -> element.file.invariantSeparatorsPath.contains("/build/generated/") }
+        }
     }
 
     // Предупреждения компилятора считаются ошибками.

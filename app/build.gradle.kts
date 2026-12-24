@@ -3,6 +3,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 val appVersionName = providers.gradleProperty("appVersionName").orElse("1.0.0")
@@ -57,6 +59,8 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Robolectric читает настоящие ресурсы и assets приложения.
+        unitTests.isIncludeAndroidResources = true
     }
 
     lint {
@@ -65,6 +69,11 @@ android {
         abortOnError = true
         checkReleaseBuilds = true
     }
+}
+
+// Схема каждой версии базы сохраняется в репозитории: по ней пишутся и проверяются миграции.
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 kotlin {
@@ -88,11 +97,17 @@ dependencies {
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
     // Устанавливает Baseline Profile из src/main/baseline-prof.txt при первом запуске.
     implementation(libs.androidx.profileinstaller)
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
