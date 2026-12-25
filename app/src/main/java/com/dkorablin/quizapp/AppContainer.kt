@@ -16,7 +16,9 @@ import com.dkorablin.quizapp.data.AssetTestSource
 import com.dkorablin.quizapp.data.db.AppDatabase
 import com.dkorablin.quizapp.data.repository.BundledTestsLoader
 import com.dkorablin.quizapp.data.repository.LanguageRepository
+import com.dkorablin.quizapp.data.repository.QuestionRepository
 import com.dkorablin.quizapp.data.repository.RoomLanguageRepository
+import com.dkorablin.quizapp.data.repository.RoomQuestionRepository
 import com.dkorablin.quizapp.data.repository.RoomTestManagementRepository
 import com.dkorablin.quizapp.data.repository.RoomTestRepository
 import com.dkorablin.quizapp.data.repository.RoomTopicRepository
@@ -54,6 +56,9 @@ class AppContainer(application: Application) {
     val testManagementRepository: TestManagementRepository by lazy {
         RoomTestManagementRepository(database) { sessionHolder.user.value }
     }
+
+    /** Вопросы тестов для преподавателя. */
+    val questionRepository: QuestionRepository by lazy { RoomQuestionRepository(database) { sessionHolder.user.value } }
 
     private val passwordHasher = PasswordHasher()
 

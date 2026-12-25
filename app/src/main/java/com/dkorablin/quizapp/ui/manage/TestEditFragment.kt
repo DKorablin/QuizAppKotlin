@@ -4,7 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
+import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -17,10 +18,11 @@ import com.dkorablin.quizapp.data.db.dao.TopicDetails
 import com.dkorablin.quizapp.data.repository.ChangeResult
 import com.dkorablin.quizapp.databinding.FragmentTestEditBinding
 import com.dkorablin.quizapp.ui.common.failureMessage
+import com.dkorablin.quizapp.ui.common.showText
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
-/** Форма теста: тема, название, описание, время, проходной балл и правила показа. Новый тест создаётся черновиком. */
+/** Форма теста: тема, название, описание, время, проходной балл, правила показа и переход к вопросам. */
 class TestEditFragment : Fragment() {
     private var _binding: FragmentTestEditBinding? = null
     private val binding get() = checkNotNull(_binding)
@@ -45,6 +47,11 @@ class TestEditFragment : Fragment() {
         binding.swShuffleOptions.setOnCheckedChangeListener { _, isChecked -> viewModel.edit { copy(shuffleOptions = isChecked) } }
         binding.swShowCorrect.setOnCheckedChangeListener { _, isChecked -> viewModel.edit { copy(showCorrectAnswers = isChecked) } }
         binding.btnSave.setOnClickListener { viewModel.save() }
+        binding.btnQuestions.isVisible = !viewModel.isNew
+        binding.tvQuestionsNote.isVisible = viewModel.isNew
+        binding.btnQuestions.setOnClickListener {
+            findNavController().navigate(R.id.action_test_to_questions, bundleOf(QuestionsViewModel.KEY_TEST_ID to viewModel.testId))
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -90,12 +97,6 @@ class TestEditFragment : Fragment() {
         val name = item.topic.name
         if (all.count { it.topic.name == name } == 1) return name
         return getString(R.string.test_topic_with_language, name, item.languageName ?: getString(R.string.topic_no_language))
-    }
-
-    private fun EditText.showText(value: String) {
-        if (text.toString() == value) return
-        setText(value)
-        setSelection(length())
     }
 
     private fun handleResult(result: ChangeResult) {

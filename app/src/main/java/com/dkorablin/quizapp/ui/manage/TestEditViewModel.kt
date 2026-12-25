@@ -88,13 +88,16 @@ data class TestEditState(
 /**
  * ViewModel формы теста. Введённые значения хранятся здесь, поэтому не теряются при повороте экрана.
  *
- * @param testId идентификатор теста или 0 для нового.
+ * @property testId идентификатор теста или 0 для нового.
  */
-class TestEditViewModel(private val tests: TestManagementRepository, private val topics: TopicRepository, private val testId: Long) :
+class TestEditViewModel(private val tests: TestManagementRepository, private val topics: TopicRepository, val testId: Long) :
     ViewModel() {
     private val _state = MutableStateFlow(TestEditState())
     private val _results = Channel<ChangeResult>(Channel.BUFFERED)
     private var original: TestEntity? = null
+
+    /** Тест ещё не сохранён, поэтому добавить к нему вопросы нельзя. */
+    val isNew: Boolean = testId == 0L
 
     /** Состояние формы. */
     val state: StateFlow<TestEditState> = _state.asStateFlow()
@@ -152,8 +155,8 @@ class TestEditViewModel(private val tests: TestManagementRepository, private val
     private fun load() {
         viewModelScope.launch {
             val result = safeChange {
-                val test = if (testId == 0L) null else tests.find(testId)
-                if (test == null && testId != 0L) {
+                val test = if (isNew) null else tests.find(testId)
+                if (test == null && !isNew) {
                     ChangeResult.NOT_FOUND
                 } else {
                     val all = topics.observeAll().first()

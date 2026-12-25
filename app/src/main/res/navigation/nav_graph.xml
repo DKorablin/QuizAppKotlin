@@ -57,6 +57,35 @@
       android:name="testId"
       android:defaultValue="0L"
       app:argType="long" />
+    <action
+      android:id="@+id/action_test_to_questions"
+      app:destination="@id/questionsFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/questionsFragment"
+    android:name="com.dkorablin.quizapp.ui.manage.QuestionsFragment"
+    android:label="@string/title_questions">
+    <argument
+      android:name="testId"
+      app:argType="long" />
+    <action
+      android:id="@+id/action_questions_to_edit"
+      app:destination="@id/questionEditFragment" />
+  </fragment>
+
+  <!-- Форма вопроса: questionId равен 0, если вопрос новый. -->
+  <fragment
+    android:id="@+id/questionEditFragment"
+    android:name="com.dkorablin.quizapp.ui.manage.QuestionEditFragment"
+    android:label="@string/title_question">
+    <argument
+      android:name="testId"
+      app:argType="long" />
+    <argument
+      android:name="questionId"
+      android:defaultValue="0L"
+      app:argType="long" />
   </fragment>
 
   <fragment

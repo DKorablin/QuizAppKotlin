@@ -14,6 +14,7 @@ import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.contrib.RecyclerViewActions
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
 import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.hasSibling
@@ -21,6 +22,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.dkorablin.quizapp.data.db.entity.QuestionTypeCode
 import com.dkorablin.quizapp.data.db.entity.TestStatus
 import com.dkorablin.quizapp.ui.MainActivity
 import kotlinx.coroutines.flow.first
@@ -28,6 +30,7 @@ import kotlinx.coroutines.runBlocking
 import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.CoreMatchers.not
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -117,6 +120,73 @@ class ManagedTestsTest {
         onView(withText(DRAFT)).check(doesNotExist())
     }
 
+    @Test
+    fun teacherAddsQuestionsOfThreeTypes() {
+        loginAs("teacher")
+        waitFor(withText(KOTLIN_TEST))
+        val testId = addDraft()
+        onView(withId(R.id.btnManage)).perform(click())
+        waitForStatus(DRAFT, R.string.status_draft)
+        onView(withText(DRAFT)).perform(click())
+        waitFor(allOf(withId(R.id.etTitle), withText(DRAFT)))
+        onView(withId(R.id.btnQuestions)).perform(scrollTo(), click())
+        waitFor(withText(R.string.questions_empty))
+
+        openNewQuestion()
+        onView(withId(R.id.btnSave)).perform(scrollTo(), click())
+        onView(withId(R.id.tvAnswersError)).perform(scrollTo()).check(matches(withText(R.string.error_too_few_options)))
+        onView(withId(R.id.etText)).perform(scrollTo(), replaceText("Первый"), closeSoftKeyboard())
+        addAnswer("Да", isCorrect = true)
+        addAnswer("Нет", isCorrect = false)
+        // Варианты хранит ViewModel, поэтому поворот их не сбрасывает.
+        scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+        scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+        waitFor(allOf(withId(R.id.etText), withText("Первый")))
+        saveQuestion("1. Первый")
+
+        openNewQuestion()
+        selectType(R.string.question_type_check)
+        onView(withId(R.id.etText)).perform(scrollTo(), replaceText("Второй"), closeSoftKeyboard())
+        listOf("А", "Б").forEach { addAnswer(it, isCorrect = true) }
+        saveQuestion("2. Второй")
+
+        openNewQuestion()
+        selectType(R.string.question_type_text)
+        onView(withId(R.id.etText)).perform(scrollTo(), replaceText("Третий"), closeSoftKeyboard())
+        addAnswer("val", isCorrect = null)
+        saveQuestion("3. Третий")
+
+        deleteReference("1. Первый")
+        waitFor(withText("1. Второй"))
+        val types = runBlocking { database.questionDao().getByTest(testId) }.map { it.type.code }
+        assertEquals(listOf(QuestionTypeCode.CHECK_BOX, QuestionTypeCode.TEXT_BOX), types)
+    }
+
+    private fun openNewQuestion() {
+        onView(withId(R.id.btnAdd)).perform(click())
+        waitFor(withId(R.id.etText))
+    }
+
+    private fun selectType(@StringRes type: Int) {
+        onView(withId(R.id.etType)).perform(scrollTo(), click())
+        onView(withText(type)).inRoot(isPlatformPopup()).perform(click())
+    }
+
+    /** Добавляет ответ через диалог; у допустимого ответа флажка нет, тогда [isCorrect] равен `null`. */
+    private fun addAnswer(text: String, isCorrect: Boolean?) {
+        onView(withId(R.id.btnAddAnswer)).perform(scrollTo(), click())
+        onView(withId(R.id.etAnswer)).inRoot(isDialog()).perform(replaceText(text), closeSoftKeyboard())
+        if (isCorrect == null) onView(withId(R.id.cbCorrect)).inRoot(isDialog()).check(matches(not(isDisplayed())))
+        if (isCorrect == true) onView(withId(R.id.cbCorrect)).inRoot(isDialog()).perform(click())
+        onView(withText(R.string.action_add)).inRoot(isDialog()).perform(click())
+        onView(withText(text)).perform(scrollTo()).check(matches(isDisplayed()))
+    }
+
+    private fun saveQuestion(title: String) {
+        onView(withId(R.id.btnSave)).perform(scrollTo(), click())
+        waitFor(withText(title))
+    }
+
     /** Ждёт в списке тест [title] со статусом [status]; новый тест стоит в конце, поэтому список прокручивается. */
     private fun waitForStatus(title: String, @StringRes status: Int) {
         waitFor(withId(R.id.rvItems))
@@ -125,7 +195,7 @@ class ManagedTestsTest {
         waitFor(allOf(withId(R.id.tvStatus), withText(status), hasSibling(withText(title))))
     }
 
-    /** Добавляет черновик преподавателя в обход формы. */
+    /** Добавляет черновик преподавателя без вопросов в обход формы и возвращает его идентификатор. */
     private fun addDraft() = runBlocking {
         val sample = checkNotNull(database.testDao().findByExternalId("html-basics"))
         database.testDao().insert(sample.copy(id = 0, externalId = DRAFT_ID, title = DRAFT, status = TestStatus.DRAFT))

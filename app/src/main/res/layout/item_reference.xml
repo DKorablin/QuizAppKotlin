@@ -15,6 +15,8 @@
     android:id="@+id/tvTitle"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:maxLines="3"
     android:paddingTop="@dimen/spacing_large"
     android:textAppearance="?attr/textAppearanceBodyLarge"
     app:layout_constraintBottom_toTopOf="@id/tvDetails"

@@ -7,6 +7,8 @@
   <string name="title_tests">Тесты</string>
   <string name="title_managed_tests">Ведение тестов</string>
   <string name="title_test">Тест</string>
+  <string name="title_questions">Вопросы</string>
+  <string name="title_question">Вопрос</string>
   <string name="title_languages">Языки</string>
   <string name="title_language">Язык</string>
   <string name="title_topics">Темы</string>
@@ -34,6 +36,7 @@
   <string name="action_cancel">Отмена</string>
   <string name="action_retry">Повторить</string>
   <string name="action_save">Сохранить</string>
+  <string name="action_add">Добавить</string>
   <string name="action_delete">Удалить</string>
   <string name="navigate_back">Вернуться назад</string>
   <string name="change_not_found">Запись уже удалена</string>
@@ -123,6 +126,39 @@
   <string name="test_show_correct">Показывать правильные ответы после теста</string>
   <string name="test_error_topic">Выберите тему</string>
   <string name="test_error_range">Введите число от %1$d до %2$d</string>
+
+  <string name="test_questions">Вопросы теста</string>
+  <string name="test_questions_note">Вопросы можно добавить после сохранения теста</string>
+
+  <!-- Вопросы теста -->
+  <string name="questions_empty">Вопросов пока нет</string>
+  <string name="question_details">%1$s · Вариантов: %2$d</string>
+  <string name="question_details_text">%1$s · Допустимых ответов: %2$d</string>
+  <string name="question_add">Добавить вопрос</string>
+  <string name="question_delete_title">Удалить вопрос?</string>
+  <string name="question_deleted">Вопрос удалён</string>
+  <string name="question_in_use">Нельзя удалить единственный вопрос опубликованного теста</string>
+  <string name="question_type_radio">Один ответ</string>
+  <string name="question_type_check">Несколько ответов</string>
+  <string name="question_type_text">Свободный ввод</string>
+  <string name="question_hint_type">Тип вопроса</string>
+  <string name="question_hint_text">Текст вопроса</string>
+  <string name="question_hint_explanation">Пояснение к ответу</string>
+  <string name="question_hint_placeholder">Подсказка в поле ответа</string>
+  <string name="question_case_sensitive">Учитывать регистр букв</string>
+  <string name="question_error_text">Введите текст вопроса</string>
+  <string name="question_error_one_correct">Отметьте ровно один правильный вариант</string>
+  <string name="question_error_few_correct">Отметьте не менее двух правильных вариантов</string>
+  <string name="question_error_no_accepted">Добавьте хотя бы один допустимый ответ</string>
+  <string name="options_title">Варианты ответа</string>
+  <string name="option_add">Добавить вариант ответа</string>
+  <string name="option_edit">Вариант ответа</string>
+  <string name="option_hint">Текст ответа</string>
+  <string name="option_correct">Правильный</string>
+  <string name="option_error_empty">Введите текст ответа</string>
+  <string name="accepted_title">Допустимые ответы</string>
+  <string name="accepted_add">Добавить допустимый ответ</string>
+  <string name="accepted_edit">Допустимый ответ</string>
 
   <!-- Список тестов -->
   <string name="list_empty">Нет доступных тестов</string>

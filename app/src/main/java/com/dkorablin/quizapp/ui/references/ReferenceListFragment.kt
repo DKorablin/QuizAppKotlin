@@ -29,7 +29,7 @@ data class ReferenceTexts(
     @field:StringRes val inUse: Int
 )
 
-/** Общая часть экранов справочников: список, переход к форме и удаление с подтверждением. */
+/** Общая часть экранов справочников и списка вопросов: список, переход к форме и удаление с подтверждением. */
 abstract class ReferenceListFragment : Fragment() {
     private var _binding: FragmentReferenceListBinding? = null
     private val binding get() = checkNotNull(_binding)
