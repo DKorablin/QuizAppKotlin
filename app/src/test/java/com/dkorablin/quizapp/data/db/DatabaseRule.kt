@@ -14,6 +14,7 @@ import com.dkorablin.quizapp.data.db.entity.TestStatus
 import com.dkorablin.quizapp.data.db.entity.TopicEntity
 import com.dkorablin.quizapp.data.db.entity.UserEntity
 import com.dkorablin.quizapp.data.db.entity.UserRole
+import java.io.File
 import org.junit.rules.ExternalResource
 
 /** Создаёт перед каждым тестом пустую базу в памяти и закрывает её после теста. */
@@ -102,3 +103,9 @@ suspend fun isRejected(block: suspend () -> Unit): Boolean = try {
 } catch (expected: SQLiteConstraintException) {
     true
 }
+
+/** Команды из файла каталога `database`. Комментарии убираются до разбиения: в них встречается точка с запятой. */
+fun sqlStatements(fileName: String): List<String> = File("../database/$fileName").readLines()
+    .joinToString("\n") { it.substringBefore("--") }
+    .split(";")
+    .filter { it.isNotBlank() }

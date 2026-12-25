@@ -6,7 +6,6 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,12 +19,7 @@ class SchemaTest {
         val room = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         val script = SQLiteDatabase.create(null)
         try {
-            // Комментарии убираются до разбиения: в них тоже встречается точка с запятой.
-            File("../database/schema.sql").readLines()
-                .joinToString("\n") { it.substringBefore("--") }
-                .split(";")
-                .filter { it.isNotBlank() }
-                .forEach(script::execSQL)
+            sqlStatements("schema.sql").forEach(script::execSQL)
 
             val expected = readSchema { sql -> script.rawQuery(sql, null) }
             val actual = readSchema(room.openHelper.writableDatabase::query)

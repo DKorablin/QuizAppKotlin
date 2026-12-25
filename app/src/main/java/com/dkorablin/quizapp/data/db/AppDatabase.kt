@@ -1,6 +1,8 @@
 package com.dkorablin.quizapp.data.db
 
+import android.content.Context
 import androidx.room.Database
+import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.dkorablin.quizapp.data.db.dao.AcceptedAnswerDao
@@ -100,4 +102,19 @@ abstract class AppDatabase : RoomDatabase() {
 
     /** Журнал импорта. */
     abstract fun syncLogDao(): SyncLogDao
+
+    companion object {
+        /** Имя файла базы на устройстве. */
+        const val FILE_NAME = "quiz.db"
+
+        private const val ASSET_PATH = "database/quiz.db"
+
+        /**
+         * Открывает базу приложения. При первом обращении она копируется из assets вместе с ролями,
+         * начальными пользователями и справочниками.
+         */
+        fun open(context: Context): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, FILE_NAME)
+            .createFromAsset(ASSET_PATH)
+            .build()
+    }
 }

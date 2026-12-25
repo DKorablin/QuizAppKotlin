@@ -9,6 +9,7 @@ import com.dkorablin.quizapp.core.catalog.TestCatalog
 import com.dkorablin.quizapp.core.scoring.ScoringService
 import com.dkorablin.quizapp.core.time.Clock
 import com.dkorablin.quizapp.data.AssetTestSource
+import com.dkorablin.quizapp.data.db.AppDatabase
 
 /**
  * Ручной контейнер зависимостей. Создаётся один раз в [QuizApplication].
@@ -19,6 +20,9 @@ import com.dkorablin.quizapp.data.AssetTestSource
 class AppContainer(application: Application) {
     /** Монотонные часы: идут и в режиме сна, не зависят от смены системного времени. */
     val clock: Clock = Clock { SystemClock.elapsedRealtime() }
+
+    /** База данных. Файл открывается при первом запросе, а не при создании контейнера. */
+    val database: AppDatabase by lazy { AppDatabase.open(application) }
 
     /** Каталог тестов из `assets/tests`. */
     val testCatalog: TestCatalog = TestCatalog(AssetTestSource(application.assets))
