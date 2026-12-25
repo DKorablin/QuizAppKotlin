@@ -6,6 +6,7 @@
   <string name="title_login">Вход</string>
   <string name="title_tests">Тесты</string>
   <string name="title_managed_tests">Ведение тестов</string>
+  <string name="title_test">Тест</string>
   <string name="title_languages">Языки</string>
   <string name="title_language">Язык</string>
   <string name="title_topics">Темы</string>
@@ -112,6 +113,16 @@
   <string name="test_delete_title">Удалить тест?</string>
   <string name="test_delete_message">Тест «%1$s» будет удалён вместе с вопросами. Попытки студентов сохранятся, но преподаватель их больше не увидит</string>
   <string name="test_deleted">Тест удалён</string>
+  <string name="test_add">Добавить тест</string>
+  <string name="test_topic_with_language">%1$s (%2$s)</string>
+  <string name="test_hint_description">Описание</string>
+  <string name="test_hint_time">Время, мин</string>
+  <string name="test_hint_pass_percent">Проходной балл, %</string>
+  <string name="test_shuffle_questions">Перемешивать вопросы</string>
+  <string name="test_shuffle_options">Перемешивать варианты ответа</string>
+  <string name="test_show_correct">Показывать правильные ответы после теста</string>
+  <string name="test_error_topic">Выберите тему</string>
+  <string name="test_error_range">Введите число от %1$d до %2$d</string>
 
   <!-- Список тестов -->
   <string name="list_empty">Нет доступных тестов</string>

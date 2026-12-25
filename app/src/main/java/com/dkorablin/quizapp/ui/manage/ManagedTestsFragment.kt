@@ -11,6 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.dkorablin.quizapp.R
 import com.dkorablin.quizapp.data.db.dao.TestSummary
@@ -22,7 +23,7 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /**
- * Экран "Ведение тестов": тесты со статусами, фильтр по теме и удаление.
+ * Экран "Ведение тестов": тесты со статусами, фильтр по теме, переход к форме и удаление.
  * Преподаватель видит свои тесты, администратор все.
  */
 class ManagedTestsFragment : Fragment() {
@@ -30,7 +31,7 @@ class ManagedTestsFragment : Fragment() {
     private val binding get() = checkNotNull(_binding)
 
     private val viewModel: ManagedTestsViewModel by viewModels { ManagedTestsViewModel.Factory }
-    private val adapter = ManagedTestAdapter(onDelete = ::confirmDelete)
+    private val adapter = ManagedTestAdapter(onClick = { openForm(it.test.id) }, onDelete = ::confirmDelete)
 
     /** Темы, которые сейчас показаны в выпадающем списке. */
     private var shownTopics: List<TopicFilter>? = null
@@ -44,6 +45,7 @@ class ManagedTestsFragment : Fragment() {
         shownTopics = null
         binding.rvItems.layoutManager = LinearLayoutManager(requireContext())
         binding.rvItems.adapter = adapter
+        binding.btnAdd.setOnClickListener { openForm(id = 0) }
         binding.btnRetry.setOnClickListener { viewModel.load() }
         // Первая строка списка - "Все темы".
         binding.etTopic.setOnItemClickListener { _, _, position, _ -> viewModel.setTopic(shownTopics?.getOrNull(position - 1)?.id) }
@@ -77,6 +79,9 @@ class ManagedTestsFragment : Fragment() {
         // Без фильтрации, иначе в раскрытом списке осталась бы только выбранная строка.
         binding.etTopic.setText(topics.find { it.id == selectedId }?.name ?: allTopics, false)
     }
+
+    /** Открывает форму теста [id]; 0 означает новый тест. */
+    private fun openForm(id: Long) = findNavController().navigate(R.id.action_managed_to_edit, bundleOf(TestEditViewModel.KEY_ID to id))
 
     private fun confirmDelete(item: TestSummary) {
         ConfirmDialogFragment.show(

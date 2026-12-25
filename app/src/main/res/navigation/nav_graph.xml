@@ -43,7 +43,21 @@
   <fragment
     android:id="@+id/managedTestsFragment"
     android:name="com.dkorablin.quizapp.ui.manage.ManagedTestsFragment"
-    android:label="@string/title_managed_tests" />
+    android:label="@string/title_managed_tests">
+    <action
+      android:id="@+id/action_managed_to_edit"
+      app:destination="@id/testEditFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/testEditFragment"
+    android:name="com.dkorablin.quizapp.ui.manage.TestEditFragment"
+    android:label="@string/title_test">
+    <argument
+      android:name="testId"
+      android:defaultValue="0L"
+      app:argType="long" />
+  </fragment>
 
   <fragment
     android:id="@+id/runFragment"

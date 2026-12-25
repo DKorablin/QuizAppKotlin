@@ -22,9 +22,11 @@ val TestStatus.title: Int
 /**
  * Адаптер списка тестов преподавателя.
  *
+ * @param onClick нажатие на строку (открывает форму).
  * @param onDelete нажатие на кнопку удаления.
  */
-class ManagedTestAdapter(private val onDelete: (TestSummary) -> Unit) : ListAdapter<TestSummary, ManagedTestAdapter.TestHolder>(Diff) {
+class ManagedTestAdapter(private val onClick: (TestSummary) -> Unit, private val onDelete: (TestSummary) -> Unit) :
+    ListAdapter<TestSummary, ManagedTestAdapter.TestHolder>(Diff) {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TestHolder =
         TestHolder(ItemManagedTestBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
@@ -39,6 +41,7 @@ class ManagedTestAdapter(private val onDelete: (TestSummary) -> Unit) : ListAdap
             binding.tvDetails.text = context.getString(R.string.managed_test_details, item.topicName, item.questionCount)
             binding.tvStatus.setText(item.test.status.title)
             binding.btnDelete.contentDescription = context.getString(R.string.reference_delete_description, item.test.title)
+            binding.root.setOnClickListener { onClick(item) }
             binding.btnDelete.setOnClickListener { onDelete(item) }
         }
     }

@@ -5,6 +5,7 @@ import com.dkorablin.quizapp.data.db.entity.TestEntity
 import com.dkorablin.quizapp.data.db.entity.TestStatus
 import com.dkorablin.quizapp.data.repository.ChangeResult
 import com.dkorablin.quizapp.data.repository.TestManagementRepository
+import com.dkorablin.quizapp.data.repository.TestSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +37,10 @@ class ManagedTestsViewModelTest {
         var deleteFails = false
 
         override fun observeEditable(): Flow<List<TestSummary>> = if (listFails) flow { error("база недоступна") } else tests
+
+        override suspend fun find(id: Long): TestEntity? = null
+
+        override suspend fun save(id: Long, settings: TestSettings): ChangeResult = ChangeResult.DONE
 
         override suspend fun delete(id: Long): ChangeResult {
             check(!deleteFails) { "база недоступна" }

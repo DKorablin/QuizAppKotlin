@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ведение тестов: фильтр по теме и список. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
   xmlns:tools="http://schemas.android.com/tools"
   android:layout_width="match_parent"
   android:layout_height="match_parent"
@@ -36,6 +37,8 @@
       android:id="@+id/rvItems"
       android:layout_width="match_parent"
       android:layout_height="match_parent"
+      android:clipToPadding="false"
+      android:paddingBottom="@dimen/fab_space"
       tools:listitem="@layout/item_managed_test" />
 
     <ProgressBar
@@ -80,5 +83,14 @@
         android:minHeight="@dimen/touch_target_min"
         android:text="@string/action_retry" />
     </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+      android:id="@+id/btnAdd"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="bottom|end"
+      android:layout_margin="@dimen/spacing_large"
+      android:contentDescription="@string/test_add"
+      app:srcCompat="@drawable/ic_add" />
   </FrameLayout>
 </LinearLayout>
