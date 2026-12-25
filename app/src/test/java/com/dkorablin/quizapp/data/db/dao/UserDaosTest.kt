@@ -57,6 +57,20 @@ class UserDaosTest {
     }
 
     @Test
+    fun `смена пароля не затрагивает другие поля и других пользователей`(): Unit = runBlocking {
+        val id = database.addUser("teacher")
+        val otherId = database.addUser("other")
+        val before = checkNotNull(users.findById(id)).user
+        val other = users.findById(otherId)
+
+        assertEquals(1, users.updatePassword(id, "hash2", "salt2", mustChange = true))
+        val expected = before.copy(passwordHash = "hash2", passwordSalt = "salt2", mustChangePassword = true)
+        assertEquals(expected, users.findById(id)?.user)
+        assertEquals(other, users.findById(otherId))
+        assertEquals(0, users.updatePassword(99, "hash2", "salt2", mustChange = true))
+    }
+
+    @Test
     fun `заблокированные администраторы не считаются действующими`(): Unit = runBlocking {
         database.addUser("admin", UserRole.ADMIN)
         database.addUser("old", UserRole.ADMIN, isBlocked = true)

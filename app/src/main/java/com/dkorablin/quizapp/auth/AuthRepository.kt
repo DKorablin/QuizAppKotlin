@@ -17,16 +17,23 @@ sealed interface LoginResult {
     data object Blocked : LoginResult
 }
 
-/** Проверка учётных данных. */
+/** Проверка учётных данных и смена своего пароля. */
 interface AuthRepository {
     /** Проверяет [login] без учёта регистра латинских букв и [password]. Безопасно вызывать из главного потока. */
     suspend fun login(login: String, password: String): LoginResult
+
+    /**
+     * Сохраняет новый пароль [newPassword] пользователя [userId] и снимает требование сменить его.
+     *
+     * Возвращает `false`, если новый пароль совпадает с текущим; база при этом не изменяется.
+     */
+    suspend fun changePassword(userId: Long, newPassword: String): Boolean
 }
 
 /**
  * Проверяет учётные данные по таблице `Users`.
  *
- * @param dispatcher поток для медленного вычисления хеша.
+ * @param dispatcher диспетчер для медленного вычисления хеша.
  */
 class RoomAuthRepository(
     private val users: UserDao,
@@ -42,5 +49,15 @@ class RoomAuthRepository(
             user.isBlocked -> LoginResult.Blocked
             else -> LoginResult.Success(CurrentUser(user.id, user.login, user.fullName, found.role, user.mustChangePassword))
         }
+    }
+
+    override suspend fun changePassword(userId: Long, newPassword: String): Boolean {
+        val user = checkNotNull(users.findById(userId)) { "Пользователь не найден" }.user
+        val password = withContext(dispatcher) {
+            val isSame = hasher.verify(newPassword, PasswordHash(user.passwordHash, user.passwordSalt))
+            if (isSame) null else hasher.hash(newPassword)
+        } ?: return false
+        check(users.updatePassword(userId, password.hash, password.salt, mustChange = false) == 1) { "Пароль не сохранён" }
+        return true
     }
 }

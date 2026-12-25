@@ -41,6 +41,9 @@ class LoginFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.state.collect(::render) }
+                launch {
+                    viewModel.passwordChange.collect { if (it != null) ChangePasswordDialogFragment.show(childFragmentManager) }
+                }
                 launch { viewModel.loggedIn.collect { findNavController().navigate(R.id.action_login_to_tests) } }
             }
         }

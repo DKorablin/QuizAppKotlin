@@ -57,6 +57,10 @@ interface UserDao {
     @Insert
     suspend fun insert(user: UserEntity): Long
 
+    /** Заменяет пароль пользователя [id], не затрагивая остальные поля. Возвращает количество изменённых записей. */
+    @Query("UPDATE Users SET PasswordHash = :hash, PasswordSalt = :salt, MustChangePassword = :mustChange WHERE Id = :id")
+    suspend fun updatePassword(id: Long, hash: String, salt: String, mustChange: Boolean): Int
+
     /** Сохраняет изменения пользователя и возвращает количество изменённых записей. */
     @Update
     suspend fun update(user: UserEntity): Int

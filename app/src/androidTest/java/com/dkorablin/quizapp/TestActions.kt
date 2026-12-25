@@ -30,8 +30,8 @@ fun submitLogin(login: String, password: String) {
     onView(withId(R.id.btnLogin)).perform(click())
 }
 
-/** Входит под пользователем стартовой базы (пароль совпадает с логином) и ждёт список тестов. */
-fun loginAs(login: String) {
-    submitLogin(login, login)
+/** Входит под пользователем [login] и ждёт список тестов. В стартовой базе пароль совпадает с логином. */
+fun loginAs(login: String, password: String = login) {
+    submitLogin(login, password)
     waitFor(withId(R.id.rvTests))
 }

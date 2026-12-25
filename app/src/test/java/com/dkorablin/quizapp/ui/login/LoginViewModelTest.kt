@@ -38,6 +38,14 @@ class LoginViewModelTest {
             calls += login to password
             return answer()
         }
+
+        val changes = mutableListOf<Pair<Long, String>>()
+        var changeAnswer: suspend () -> Boolean = { true }
+
+        override suspend fun changePassword(userId: Long, newPassword: String): Boolean {
+            changes += userId to newPassword
+            return changeAnswer()
+        }
     }
 
     @Before
@@ -79,6 +87,61 @@ class LoginViewModelTest {
             assertEquals(LoginUiState(error = error), viewModel.state.value)
             assertNull(holder.user.value)
         }
+    }
+
+    @Test
+    fun `до смены пароля пользователь не входит`() = runTest(dispatcher) {
+        loginWithPasswordChange()
+        assertNull(holder.user.value)
+        assertEquals(PasswordChangeState(), viewModel.passwordChange.value)
+
+        viewModel.changePassword("secret1", "secret1")
+        viewModel.loggedIn.first()
+        assertEquals(student, holder.user.value)
+        assertNull(viewModel.passwordChange.value)
+        assertEquals(listOf(student.id to "secret1"), repository.changes)
+    }
+
+    @Test
+    fun `короткий пароль и несовпадение не доходят до базы`() {
+        loginWithPasswordChange()
+        listOf("12345", "       ").forEach {
+            viewModel.changePassword(it, it)
+            assertEquals(PasswordChangeState(error = PasswordChangeError.TOO_SHORT), viewModel.passwordChange.value)
+        }
+        viewModel.changePassword("secret1", "secret2")
+        assertEquals(PasswordChangeState(error = PasswordChangeError.MISMATCH), viewModel.passwordChange.value)
+        assertTrue(repository.changes.isEmpty())
+    }
+
+    @Test
+    fun `прежний пароль и сбой базы оставляют диалог открытым`() {
+        loginWithPasswordChange()
+        val cases = mapOf<PasswordChangeError, suspend () -> Boolean>(
+            PasswordChangeError.SAME_AS_CURRENT to { false },
+            PasswordChangeError.FAILED to { error("база недоступна") }
+        )
+        cases.forEach { (error, answer) ->
+            repository.changeAnswer = answer
+            viewModel.changePassword("secret1", "secret1")
+            assertEquals(PasswordChangeState(error = error), viewModel.passwordChange.value)
+            assertNull(holder.user.value)
+        }
+    }
+
+    @Test
+    fun `после отмены вход не выполнен и сменить пароль нельзя`() {
+        loginWithPasswordChange()
+        viewModel.cancelPasswordChange()
+        viewModel.changePassword("secret1", "secret1")
+        assertNull(viewModel.passwordChange.value)
+        assertNull(holder.user.value)
+        assertTrue(repository.changes.isEmpty())
+    }
+
+    private fun loginWithPasswordChange() {
+        repository.answer = { LoginResult.Success(student.copy(mustChangePassword = true)) }
+        viewModel.login("student", "student")
     }
 
     @Test

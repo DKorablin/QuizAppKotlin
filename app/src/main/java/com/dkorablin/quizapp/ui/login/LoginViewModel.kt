@@ -8,7 +8,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.dkorablin.quizapp.SessionHolder
 import com.dkorablin.quizapp.appContainer
 import com.dkorablin.quizapp.auth.AuthRepository
+import com.dkorablin.quizapp.auth.CurrentUser
 import com.dkorablin.quizapp.auth.LoginResult
+import com.dkorablin.quizapp.auth.PasswordRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -39,13 +41,42 @@ enum class LoginError {
 /** Состояние экрана входа. [isLoading] - идёт проверка пароля. */
 data class LoginUiState(val isLoading: Boolean = false, val error: LoginError? = null)
 
-/** ViewModel экрана входа: проверяет учётные данные и запоминает пользователя в [SessionHolder]. */
+/** Причина, по которой новый пароль не сохранён. */
+enum class PasswordChangeError {
+    /** Пароль короче, чем требует [PasswordRules]. */
+    TOO_SHORT,
+
+    /** Пароль и его повтор различаются. */
+    MISMATCH,
+
+    /** Новый пароль совпадает с текущим. */
+    SAME_AS_CURRENT,
+
+    /** Не удалось записать в базу. */
+    FAILED
+}
+
+/** Состояние диалога смены пароля. [isSaving] - пароль сохраняется. */
+data class PasswordChangeState(val isSaving: Boolean = false, val error: PasswordChangeError? = null)
+
+/**
+ * ViewModel экрана входа: проверяет учётные данные и запоминает пользователя в [SessionHolder].
+ *
+ * Если пользователь обязан сменить пароль, в [SessionHolder] он попадает только после смены.
+ */
 class LoginViewModel(private val repository: AuthRepository, private val sessionHolder: SessionHolder) : ViewModel() {
     private val _state = MutableStateFlow(LoginUiState())
+    private val _passwordChange = MutableStateFlow<PasswordChangeState?>(null)
     private val _loggedIn = Channel<Unit>(Channel.BUFFERED)
+
+    /** Пользователь, который ввёл верный пароль, но ещё должен его сменить. */
+    private var pendingUser: CurrentUser? = null
 
     /** Состояние экрана. */
     val state: StateFlow<LoginUiState> = _state.asStateFlow()
+
+    /** Состояние диалога смены пароля или `null`, если смена не требуется. */
+    val passwordChange: StateFlow<PasswordChangeState?> = _passwordChange.asStateFlow()
 
     /** Событие успешного входа: открыть список тестов. */
     val loggedIn: Flow<Unit> = _loggedIn.receiveAsFlow()
@@ -64,13 +95,59 @@ class LoginViewModel(private val repository: AuthRepository, private val session
         }
     }
 
-    /** Возвращает ошибку или `null`, если вход выполнен. */
+    /** Сохраняет новый пароль и завершает вход. Повторное нажатие во время сохранения игнорируется. */
+    fun changePassword(password: String, repeated: String) {
+        val user = pendingUser ?: return
+        if (_passwordChange.value?.isSaving == true) return
+        when {
+            !PasswordRules.isLongEnough(password) -> _passwordChange.value = PasswordChangeState(error = PasswordChangeError.TOO_SHORT)
+            password != repeated -> _passwordChange.value = PasswordChangeState(error = PasswordChangeError.MISMATCH)
+            else -> {
+                _passwordChange.value = PasswordChangeState(isSaving = true)
+                viewModelScope.launch { save(user, password) }
+            }
+        }
+    }
+
+    /** Отказ от смены пароля: вход не выполняется. */
+    fun cancelPasswordChange() {
+        pendingUser = null
+        _passwordChange.value = null
+    }
+
+    private fun requestPasswordChange(user: CurrentUser) {
+        pendingUser = user
+        _passwordChange.value = PasswordChangeState()
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun save(user: CurrentUser, password: String) {
+        val error = try {
+            if (repository.changePassword(user.id, password)) null else PasswordChangeError.SAME_AS_CURRENT
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RuntimeException) {
+            PasswordChangeError.FAILED
+        }
+        if (error != null) {
+            _passwordChange.value = PasswordChangeState(error = error)
+        } else {
+            cancelPasswordChange()
+            open(user.copy(mustChangePassword = false))
+        }
+    }
+
+    private suspend fun open(user: CurrentUser) {
+        sessionHolder.login(user)
+        _loggedIn.send(Unit)
+    }
+
+    /** Возвращает ошибку или `null`, если пароль верный. */
     @Suppress("TooGenericExceptionCaught")
     private suspend fun check(login: String, password: String): LoginError? = try {
         when (val result = repository.login(login, password)) {
             is LoginResult.Success -> {
-                sessionHolder.login(result.user)
-                _loggedIn.send(Unit)
+                if (result.user.mustChangePassword) requestPasswordChange(result.user) else open(result.user)
                 null
             }
             LoginResult.WrongCredentials -> LoginError.WRONG_CREDENTIALS

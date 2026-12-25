@@ -32,6 +32,17 @@
   <string name="login_error_blocked">Учётная запись заблокирована. Обратитесь к администратору</string>
   <string name="login_error_failed">Не удалось выполнить вход. Попробуйте ещё раз</string>
 
+  <!-- Смена пароля -->
+  <string name="password_title">Смена пароля</string>
+  <string name="password_message">Для продолжения задайте новый пароль</string>
+  <string name="password_hint_new">Новый пароль</string>
+  <string name="password_hint_repeat">Повторите пароль</string>
+  <string name="password_save">Сохранить</string>
+  <string name="password_error_short">Минимальная длина пароля: %1$d</string>
+  <string name="password_error_mismatch">Пароли не совпадают</string>
+  <string name="password_error_same">Новый пароль совпадает с текущим</string>
+  <string name="password_error_failed">Не удалось сохранить пароль. Попробуйте ещё раз</string>
+
   <!-- Список тестов -->
   <string name="list_empty">Нет доступных тестов</string>
   <string name="list_load_error">Не удалось загрузить список тестов</string>

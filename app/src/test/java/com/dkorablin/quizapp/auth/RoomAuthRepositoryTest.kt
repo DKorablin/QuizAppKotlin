@@ -5,6 +5,8 @@ import com.dkorablin.quizapp.data.db.DatabaseRule
 import com.dkorablin.quizapp.data.db.entity.UserRole
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +44,24 @@ class RoomAuthRepositoryTest {
     fun `о блокировке узнаёт только владелец пароля`(): Unit = runBlocking {
         assertEquals(LoginResult.Blocked, repository.login("blocked", PASSWORD))
         assertEquals(LoginResult.WrongCredentials, repository.login("blocked", "другой"))
+    }
+
+    @Test
+    fun `после смены подходит только новый пароль и смена больше не требуется`(): Unit = runBlocking {
+        val id = checkNotNull(rule.db.userDao().findByLogin("teacher")).user.id
+        assertTrue(repository.changePassword(id, "Пароль-2"))
+        assertEquals(LoginResult.WrongCredentials, repository.login("teacher", PASSWORD))
+        assertEquals(
+            LoginResult.Success(CurrentUser(id, "teacher", "teacher", UserRole.TEACHER)),
+            repository.login("teacher", "Пароль-2")
+        )
+    }
+
+    @Test
+    fun `прежний пароль нельзя задать повторно`(): Unit = runBlocking {
+        val before = checkNotNull(rule.db.userDao().findByLogin("teacher"))
+        assertFalse(repository.changePassword(before.user.id, PASSWORD))
+        assertEquals(before, rule.db.userDao().findByLogin("teacher"))
     }
 
     private suspend fun addUser(login: String, isBlocked: Boolean) {
