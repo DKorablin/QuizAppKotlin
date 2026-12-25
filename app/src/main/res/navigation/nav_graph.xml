@@ -35,7 +35,15 @@
     <action
       android:id="@+id/action_tests_to_run"
       app:destination="@id/runFragment" />
+    <action
+      android:id="@+id/action_tests_to_managed"
+      app:destination="@id/managedTestsFragment" />
   </fragment>
+
+  <fragment
+    android:id="@+id/managedTestsFragment"
+    android:name="com.dkorablin.quizapp.ui.manage.ManagedTestsFragment"
+    android:label="@string/title_managed_tests" />
 
   <fragment
     android:id="@+id/runFragment"

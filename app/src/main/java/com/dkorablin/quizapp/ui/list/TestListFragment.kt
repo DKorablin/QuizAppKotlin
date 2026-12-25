@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -40,6 +41,8 @@ class TestListFragment : Fragment() {
         binding.rvTests.layoutManager = LinearLayoutManager(requireContext())
         binding.rvTests.adapter = adapter
         binding.btnRetry.setOnClickListener { viewModel.load() }
+        binding.btnManage.isVisible = viewModel.canManageTests
+        binding.btnManage.setOnClickListener { findNavController().navigate(R.id.action_tests_to_managed) }
 
         // Диалог подтверждения старта отвечает через Fragment Result API и переживает поворот.
         childFragmentManager.setFragmentResultListener(REQUEST_START, viewLifecycleOwner) { _, result ->

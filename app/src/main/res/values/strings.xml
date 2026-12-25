@@ -5,6 +5,7 @@
   <!-- Заголовки экранов -->
   <string name="title_login">Вход</string>
   <string name="title_tests">Тесты</string>
+  <string name="title_managed_tests">Ведение тестов</string>
   <string name="title_languages">Языки</string>
   <string name="title_language">Язык</string>
   <string name="title_topics">Темы</string>
@@ -101,6 +102,16 @@
   <string name="user_password_reset_message">Задайте временный пароль. При следующем входе пользователь сменит его</string>
   <string name="user_hint_temporary">Временный пароль</string>
   <string name="user_password_reset_done">Пароль сброшен</string>
+
+  <!-- Ведение тестов -->
+  <string name="managed_tests_empty">Тестов пока нет</string>
+  <string name="managed_test_details">%1$s · Вопросов: %2$d</string>
+  <string name="status_draft">Черновик</string>
+  <string name="status_published">Опубликован</string>
+  <string name="filter_all_topics">Все темы</string>
+  <string name="test_delete_title">Удалить тест?</string>
+  <string name="test_delete_message">Тест «%1$s» будет удалён вместе с вопросами. Попытки студентов сохранятся, но преподаватель их больше не увидит</string>
+  <string name="test_deleted">Тест удалён</string>
 
   <!-- Список тестов -->
   <string name="list_empty">Нет доступных тестов</string>
