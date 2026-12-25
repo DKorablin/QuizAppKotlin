@@ -19,8 +19,8 @@ import com.dkorablin.quizapp.data.repository.TestRepository
 /**
  * Ручной контейнер зависимостей. Создаётся один раз в [QuizApplication].
  *
- * Содержит [SessionHolder] с текущей сессией теста: он живёт вне Activity, поэтому сессия
- * переживает поворот экрана, но не сохраняется на диск.
+ * Содержит [SessionHolder] с пользователем и сессией теста: он живёт вне Activity, поэтому они
+ * переживают поворот экрана, но не сохраняются на диск.
  */
 class AppContainer(application: Application) {
     /** Монотонные часы: идут и в режиме сна, не зависят от смены системного времени. */
@@ -39,7 +39,7 @@ class AppContainer(application: Application) {
         RoomTestRepository(database, BundledTestsLoader(database, catalog, testImporter, preferences))
     }
 
-    /** Единственное место, где хранится текущая сессия. */
+    /** Единственное место, где хранятся текущий пользователь и сессия теста. */
     val sessionHolder: SessionHolder = SessionHolder(clock)
 
     /** Сервис подсчёта результата. */
