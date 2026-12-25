@@ -8,47 +8,31 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.dkorablin.quizapp.R
 import com.dkorablin.quizapp.databinding.ItemTestBinding
-import com.dkorablin.quizapp.databinding.ItemTestCorruptedBinding
 import com.dkorablin.quizapp.ui.common.formatDuration
-import com.dkorablin.quizapp.ui.common.toMessage
 
 /**
- * Адаптер списка тестов с двумя типами карточек: обычная и повреждённая (неактивная).
+ * Адаптер списка тестов.
  *
  * @param onStart нажатие на карточку (открывает диалог подтверждения старта).
  * @param onToggleDescription нажатие на описание (разворачивает или сворачивает).
  */
-class TestListAdapter(private val onStart: (TestListItem.Test) -> Unit, private val onToggleDescription: (TestListItem.Test) -> Unit) :
-    ListAdapter<TestListItem, RecyclerView.ViewHolder>(Diff) {
-    override fun getItemViewType(position: Int): Int = when (getItem(position)) {
-        is TestListItem.Test -> TYPE_TEST
-        is TestListItem.Corrupted -> TYPE_CORRUPTED
-    }
+class TestListAdapter(private val onStart: (TestListItem) -> Unit, private val onToggleDescription: (TestListItem) -> Unit) :
+    ListAdapter<TestListItem, TestListAdapter.TestHolder>(Diff) {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TestHolder =
+        TestHolder(ItemTestBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == TYPE_TEST) {
-            TestHolder(ItemTestBinding.inflate(inflater, parent, false))
-        } else {
-            CorruptedHolder(ItemTestCorruptedBinding.inflate(inflater, parent, false))
-        }
-    }
+    override fun onBindViewHolder(holder: TestHolder, position: Int) = holder.bind(getItem(position))
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        when (val item = getItem(position)) {
-            is TestListItem.Test -> (holder as TestHolder).bind(item)
-            is TestListItem.Corrupted -> (holder as CorruptedHolder).bind(item)
-        }
-    }
-
-    private inner class TestHolder(private val binding: ItemTestBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: TestListItem.Test) {
+    /** Карточка теста. */
+    inner class TestHolder(private val binding: ItemTestBinding) : RecyclerView.ViewHolder(binding.root) {
+        /** Показывает [item] в карточке. */
+        fun bind(item: TestListItem) {
             val context = binding.root.context
-            val test = item.test
+            val test = item.summary.test
             binding.tvTitle.text = test.title
             binding.tvMeta.text = context.getString(
                 R.string.test_meta,
-                test.questionCount,
+                item.summary.questionCount,
                 context.formatDuration(test.timeLimitSeconds),
                 test.passPercent
             )
@@ -64,22 +48,13 @@ class TestListAdapter(private val onStart: (TestListItem.Test) -> Unit, private 
         }
     }
 
-    private class CorruptedHolder(private val binding: ItemTestCorruptedBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: TestListItem.Corrupted) {
-            val context = binding.root.context
-            binding.tvDetails.text = context.getString(R.string.test_corrupted_details, item.fileName, item.error.toMessage(context))
-        }
-    }
-
     private object Diff : DiffUtil.ItemCallback<TestListItem>() {
-        override fun areItemsTheSame(oldItem: TestListItem, newItem: TestListItem): Boolean = oldItem.key == newItem.key
+        override fun areItemsTheSame(oldItem: TestListItem, newItem: TestListItem): Boolean = oldItem.id == newItem.id
 
         override fun areContentsTheSame(oldItem: TestListItem, newItem: TestListItem): Boolean = oldItem == newItem
     }
 
     private companion object {
-        const val TYPE_TEST = 0
-        const val TYPE_CORRUPTED = 1
         const val DESCRIPTION_COLLAPSED_LINES = 3
     }
 }

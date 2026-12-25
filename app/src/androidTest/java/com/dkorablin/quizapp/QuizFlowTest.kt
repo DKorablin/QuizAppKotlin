@@ -1,6 +1,7 @@
 package com.dkorablin.quizapp
 
 import android.content.pm.ActivityInfo
+import android.view.View
 import androidx.navigation.fragment.NavHostFragment
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
@@ -18,12 +19,12 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.dkorablin.quizapp.core.model.QuizOption
 import com.dkorablin.quizapp.core.model.QuizTest
 import com.dkorablin.quizapp.core.model.SingleChoice
 import com.dkorablin.quizapp.ui.MainActivity
 import org.hamcrest.CoreMatchers.allOf
+import org.hamcrest.Matcher
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -40,6 +41,8 @@ class QuizFlowTest {
     @Before
     fun setUp() {
         scenario = ActivityScenario.launch(MainActivity::class.java)
+        // При первом запуске встроенные тесты загружаются в базу, список появляется не сразу.
+        waitFor(withText(TEST_TITLE))
     }
 
     @After
@@ -129,13 +132,14 @@ class QuizFlowTest {
             host.navController.navigate(R.id.action_tests_to_run)
         }
         onView(withId(R.id.viewPager)).check(matches(isDisplayed()))
-        waitForText(InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.result_timed_out))
+        waitFor(withText(R.string.result_timed_out))
         onView(withText(R.string.result_timed_out)).check(matches(isDisplayed()))
     }
 
     private fun startHtmlTest() {
         openTest(TEST_TITLE)
         onView(withText(R.string.start_confirm)).perform(click())
+        waitFor(withId(R.id.viewPager))
         onView(withId(R.id.viewPager)).check(matches(isDisplayed()))
     }
 
@@ -147,10 +151,10 @@ class QuizFlowTest {
         onView(withText(title)).perform(click())
     }
 
-    private fun waitForText(text: String, timeoutMillis: Long = TIMEOUT_WAIT_MILLIS) {
+    private fun waitFor(matcher: Matcher<View>, timeoutMillis: Long = TIMEOUT_WAIT_MILLIS) {
         val deadline = System.currentTimeMillis() + timeoutMillis
         while (System.currentTimeMillis() < deadline) {
-            val found = runCatching { onView(withText(text)).check(matches(isDisplayed())) }.isSuccess
+            val found = runCatching { onView(matcher).check(matches(isDisplayed())) }.isSuccess
             if (found) return
             Thread.sleep(POLL_MILLIS)
         }

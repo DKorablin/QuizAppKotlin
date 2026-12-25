@@ -12,7 +12,9 @@ import com.dkorablin.quizapp.core.time.Clock
 import com.dkorablin.quizapp.data.AssetTestSource
 import com.dkorablin.quizapp.data.db.AppDatabase
 import com.dkorablin.quizapp.data.repository.BundledTestsLoader
+import com.dkorablin.quizapp.data.repository.RoomTestRepository
 import com.dkorablin.quizapp.data.repository.TestImporter
+import com.dkorablin.quizapp.data.repository.TestRepository
 
 /**
  * Ручной контейнер зависимостей. Создаётся один раз в [QuizApplication].
@@ -27,16 +29,14 @@ class AppContainer(application: Application) {
     /** База данных. Файл открывается при первом запросе, а не при создании контейнера. */
     val database: AppDatabase by lazy { AppDatabase.open(application) }
 
-    /** Каталог тестов из `assets/tests`. */
-    val testCatalog: TestCatalog = TestCatalog(AssetTestSource(application.assets))
-
     /** Запись тестов в базу: общая для всех видов импорта. */
     val testImporter: TestImporter by lazy { TestImporter(database) }
 
-    /** Загрузка встроенных тестов в базу при первом запуске. */
-    val bundledTestsLoader: BundledTestsLoader by lazy {
+    /** Тесты для экранов. При первом чтении в базу загружаются тесты из `assets/tests`. */
+    val testRepository: TestRepository by lazy {
         val preferences = application.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-        BundledTestsLoader(database, testCatalog, testImporter, preferences)
+        val catalog = TestCatalog(AssetTestSource(application.assets))
+        RoomTestRepository(database, BundledTestsLoader(database, catalog, testImporter, preferences))
     }
 
     /** Единственное место, где хранится текущая сессия. */
