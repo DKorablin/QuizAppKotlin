@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -38,6 +39,20 @@ class UserViewModelsTest {
 
         override suspend fun create(user: NewUser): ChangeResult {
             created += user
+            return answer()
+        }
+
+        val changes = mutableListOf<Any>()
+
+        override suspend fun find(id: Long): UserSummary? = users.value.find { it.id == id }
+
+        override suspend fun updateAccess(id: Long, role: UserRole, isBlocked: Boolean): ChangeResult {
+            changes += Triple(id, role, isBlocked)
+            return answer()
+        }
+
+        override suspend fun resetPassword(id: Long, password: String): ChangeResult {
+            changes += id to password
             return answer()
         }
     }
@@ -109,6 +124,51 @@ class UserViewModelsTest {
         assertTrue(viewModel.state.value.isBusy)
         assertEquals(1, repository.created.size)
         answer.complete(ChangeResult.DONE)
+    }
+
+    @Test
+    fun `роль и блокировка сохраняются вместе`() = runTest(dispatcher) {
+        val viewModel = UserEditViewModel(repository, userId = 1, canRestrict = true)
+        assertEquals(UserEditState(repository.users.value.single(), UserRole.ADMIN, isBusy = false), viewModel.state.value)
+        viewModel.setRole(UserRole.TEACHER)
+        viewModel.setBlocked(true)
+        viewModel.save()
+        assertEquals(UserEditEvent.Saved, viewModel.events.first())
+        assertEquals(listOf<Any>(Triple(1L, UserRole.TEACHER, true)), repository.changes)
+
+        repository.answer = { error("база недоступна") }
+        viewModel.save()
+        assertEquals(UserEditEvent.Rejected(ChangeResult.FAILED), viewModel.events.first())
+    }
+
+    @Test
+    fun `своя учётная запись не меняется, отсутствующая не открывается`() = runTest(dispatcher) {
+        val own = UserEditViewModel(repository, userId = 1, canRestrict = false)
+        own.save()
+        val missing = UserEditViewModel(repository, userId = 9, canRestrict = true)
+        assertEquals(UserEditEvent.Rejected(ChangeResult.NOT_FOUND), missing.events.first())
+        missing.save()
+        missing.startPasswordReset()
+        assertNull(missing.passwordReset.value)
+        assertTrue(repository.changes.isEmpty())
+    }
+
+    @Test
+    fun `сброс пароля проверяет длину и закрывает диалог`() = runTest(dispatcher) {
+        val viewModel = UserEditViewModel(repository, userId = 1, canRestrict = true)
+        viewModel.resetPassword("secret1")
+        viewModel.startPasswordReset()
+        viewModel.resetPassword("12345")
+        assertEquals(PasswordResetState(isTooShort = true), viewModel.passwordReset.value)
+        viewModel.cancelPasswordReset()
+        assertNull(viewModel.passwordReset.value)
+        assertTrue(repository.changes.isEmpty())
+
+        viewModel.startPasswordReset()
+        viewModel.resetPassword("secret1")
+        assertEquals(UserEditEvent.PasswordReset, viewModel.events.first())
+        assertNull(viewModel.passwordReset.value)
+        assertEquals(listOf<Any>(1L to "secret1"), repository.changes)
     }
 
     private fun filledForm() = UserCreateViewModel(repository).apply {

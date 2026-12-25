@@ -10,6 +10,7 @@ import com.dkorablin.quizapp.data.db.entity.UserRole
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -52,12 +53,51 @@ class RoomUserRepositoryTest {
     }
 
     @Test
+    fun `заблокированный пользователь не входит, после разблокировки получает новую роль`(): Unit = runBlocking {
+        repository.create(newUser)
+        val id = checkNotNull(rule.db.userDao().findByLogin("ivanov")).user.id
+        val auth = RoomAuthRepository(rule.db.userDao(), hasher)
+
+        assertEquals(ChangeResult.DONE, repository.updateAccess(id, UserRole.TEACHER, isBlocked = true))
+        assertEquals(LoginResult.Blocked, auth.login("ivanov", "secret1"))
+        assertEquals(true, repository.find(id)?.isBlocked)
+
+        assertEquals(ChangeResult.DONE, repository.updateAccess(id, UserRole.ADMIN, isBlocked = false))
+        assertEquals(UserRole.ADMIN, (auth.login("ivanov", "secret1") as LoginResult.Success).user.role)
+        assertEquals(ChangeResult.NOT_FOUND, repository.updateAccess(99, UserRole.ADMIN, isBlocked = false))
+    }
+
+    @Test
+    fun `администратор не меняет свою роль и не блокирует себя`(): Unit = runBlocking {
+        val before = rule.db.userDao().findById(1)
+        assertEquals(ChangeResult.DENIED, repository.updateAccess(1, UserRole.ADMIN, isBlocked = true))
+        assertEquals(ChangeResult.DENIED, repository.updateAccess(1, UserRole.STUDENT, isBlocked = false))
+        assertEquals(before, rule.db.userDao().findById(1))
+    }
+
+    @Test
+    fun `после сброса подходит только временный пароль, и его нужно сменить`(): Unit = runBlocking {
+        val auth = RoomAuthRepository(rule.db.userDao(), hasher)
+        repository.create(newUser)
+        val id = checkNotNull(rule.db.userDao().findByLogin("ivanov")).user.id
+        auth.changePassword(id, "own-password")
+
+        assertEquals(ChangeResult.DONE, repository.resetPassword(id, "temporary"))
+        assertEquals(LoginResult.WrongCredentials, auth.login("ivanov", "own-password"))
+        assertTrue((auth.login("ivanov", "temporary") as LoginResult.Success).user.mustChangePassword)
+        assertEquals(ChangeResult.NOT_FOUND, repository.resetPassword(99, "temporary"))
+    }
+
+    @Test
     fun `без прав администратора пользователи недоступны`(): Unit = runBlocking {
         val teacher = CurrentUser(2, "teacher", "Преподаватель", UserRole.TEACHER)
         listOf(teacher, teacher.copy(role = UserRole.STUDENT), null).forEach {
             user = it
             assertEquals(ChangeResult.DENIED, repository.create(newUser))
             assertTrue(repository.observeAll().first().isEmpty())
+            assertNull(repository.find(1))
+            assertEquals(ChangeResult.DENIED, repository.updateAccess(1, UserRole.STUDENT, isBlocked = true))
+            assertEquals(ChangeResult.DENIED, repository.resetPassword(1, "secret1"))
         }
         assertEquals(2, rule.db.userDao().observeAll().first().size)
     }

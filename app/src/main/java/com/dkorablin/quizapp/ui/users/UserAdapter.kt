@@ -20,20 +20,26 @@ val UserRole.title: Int
         UserRole.ADMIN -> R.string.role_admin
     }
 
-/** Адаптер списка пользователей. */
-class UserAdapter : ListAdapter<UserSummary, UserAdapter.UserHolder>(Diff) {
+/**
+ * Адаптер списка пользователей.
+ *
+ * @param onClick нажатие на строку (открывает карточку).
+ */
+class UserAdapter(private val onClick: (UserSummary) -> Unit) : ListAdapter<UserSummary, UserAdapter.UserHolder>(Diff) {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserHolder =
         UserHolder(ItemUserBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: UserHolder, position: Int) = holder.bind(getItem(position))
 
     /** Строка списка. */
-    class UserHolder(private val binding: ItemUserBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class UserHolder(private val binding: ItemUserBinding) : RecyclerView.ViewHolder(binding.root) {
         /** Показывает пользователя [user]. */
         fun bind(user: UserSummary) {
             val context = binding.root.context
             binding.tvFullName.text = user.fullName
-            binding.tvDetails.text = context.getString(R.string.user_details, user.login, context.getString(user.role.title))
+            val details = if (user.isBlocked) R.string.user_details_blocked else R.string.user_details
+            binding.tvDetails.text = context.getString(details, user.login, context.getString(user.role.title))
+            binding.root.setOnClickListener { onClick(user) }
         }
     }
 

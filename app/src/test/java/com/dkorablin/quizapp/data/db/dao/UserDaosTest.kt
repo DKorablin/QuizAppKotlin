@@ -71,6 +71,19 @@ class UserDaosTest {
     }
 
     @Test
+    fun `роль и блокировка меняются только у выбранного пользователя`(): Unit = runBlocking {
+        val id = database.addUser("student", UserRole.STUDENT)
+        val otherId = database.addUser("teacher", UserRole.TEACHER)
+        val other = checkNotNull(users.findById(otherId))
+        val before = checkNotNull(users.findById(id)).user
+
+        assertEquals(1, users.updateAccess(id, other.user.roleId, isBlocked = true))
+        assertEquals(before.copy(roleId = other.user.roleId, isBlocked = true), users.findById(id)?.user)
+        assertEquals(other, users.findById(otherId))
+        assertEquals(0, users.updateAccess(99, other.user.roleId, isBlocked = true))
+    }
+
+    @Test
     fun `заблокированные администраторы не считаются действующими`(): Unit = runBlocking {
         database.addUser("admin", UserRole.ADMIN)
         database.addUser("old", UserRole.ADMIN, isBlocked = true)

@@ -61,6 +61,10 @@ interface UserDao {
     @Query("UPDATE Users SET PasswordHash = :hash, PasswordSalt = :salt, MustChangePassword = :mustChange WHERE Id = :id")
     suspend fun updatePassword(id: Long, hash: String, salt: String, mustChange: Boolean): Int
 
+    /** Меняет роль и блокировку пользователя [id]. Возвращает количество изменённых записей. */
+    @Query("UPDATE Users SET RoleId = :roleId, IsBlocked = :isBlocked WHERE Id = :id")
+    suspend fun updateAccess(id: Long, roleId: Long, isBlocked: Boolean): Int
+
     /** Сохраняет изменения пользователя и возвращает количество изменённых записей. */
     @Update
     suspend fun update(user: UserEntity): Int

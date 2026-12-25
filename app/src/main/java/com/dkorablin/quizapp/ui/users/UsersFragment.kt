@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -16,13 +17,15 @@ import com.dkorablin.quizapp.R
 import com.dkorablin.quizapp.databinding.FragmentReferenceListBinding
 import kotlinx.coroutines.launch
 
-/** Экран "Пользователи": список учётных записей и переход к созданию. Доступен администратору. */
+/** Экран "Пользователи": список учётных записей переход к карточке и созданию. Доступен администратору. */
 class UsersFragment : Fragment() {
     private var _binding: FragmentReferenceListBinding? = null
     private val binding get() = checkNotNull(_binding)
 
     private val viewModel: UsersViewModel by viewModels { UsersViewModel.Factory }
-    private val adapter = UserAdapter()
+    private val adapter = UserAdapter {
+        findNavController().navigate(R.id.action_users_to_edit, bundleOf(UserEditViewModel.KEY_ID to it.id))
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentReferenceListBinding.inflate(inflater, container, false)

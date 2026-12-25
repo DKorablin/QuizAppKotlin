@@ -140,6 +140,18 @@
     <action
       android:id="@+id/action_users_to_create"
       app:destination="@id/userCreateFragment" />
+    <action
+      android:id="@+id/action_users_to_edit"
+      app:destination="@id/userEditFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/userEditFragment"
+    android:name="com.dkorablin.quizapp.ui.users.UserEditFragment"
+    android:label="@string/title_user">
+    <argument
+      android:name="userId"
+      app:argType="long" />
   </fragment>
 
   <fragment

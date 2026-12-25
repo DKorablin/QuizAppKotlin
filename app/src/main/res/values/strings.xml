@@ -9,6 +9,7 @@
   <string name="title_language">Язык</string>
   <string name="title_topics">Темы</string>
   <string name="title_topic">Тема</string>
+  <string name="title_user">Пользователь</string>
   <string name="title_user_create">Новый пользователь</string>
   <string name="title_run">Прохождение теста</string>
   <string name="title_result">Результат</string>
@@ -93,6 +94,13 @@
   <string name="user_error_login">Допустимы латинские буквы, цифры, точка, дефис и подчёркивание, от 3 до 30 символов</string>
   <string name="user_error_duplicate">Этот логин уже занят</string>
   <string name="user_error_name">Введите имя</string>
+  <string name="user_details_blocked">%1$s · %2$s · Заблокирован</string>
+  <string name="user_blocked">Заблокировать вход</string>
+  <string name="user_own_account">Это ваша учётная запись: изменить свою роль или заблокировать себя нельзя</string>
+  <string name="user_password_reset">Сбросить пароль</string>
+  <string name="user_password_reset_message">Задайте временный пароль. При следующем входе пользователь сменит его</string>
+  <string name="user_hint_temporary">Временный пароль</string>
+  <string name="user_password_reset_done">Пароль сброшен</string>
 
   <!-- Список тестов -->
   <string name="list_empty">Нет доступных тестов</string>
