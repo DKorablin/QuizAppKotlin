@@ -117,7 +117,7 @@ class LoginTest {
     private fun submitPassword(password: String, repeated: String) {
         onView(withId(R.id.etNewPassword)).perform(replaceText(password))
         onView(withId(R.id.etRepeatPassword)).perform(replaceText(repeated), closeSoftKeyboard())
-        onView(withText(R.string.password_save)).perform(click())
+        onView(withText(R.string.action_save)).perform(click())
     }
 
     private fun shortPasswordMessage() = ApplicationProvider.getApplicationContext<QuizApplication>()

@@ -78,8 +78,32 @@
 
   <fragment
     android:id="@+id/referencesFragment"
-    android:name="com.dkorablin.quizapp.ui.common.StubFragment"
-    android:label="@string/menu_references" />
+    android:name="com.dkorablin.quizapp.ui.references.ReferencesFragment"
+    android:label="@string/menu_references">
+    <action
+      android:id="@+id/action_references_to_languages"
+      app:destination="@id/languagesFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/languagesFragment"
+    android:name="com.dkorablin.quizapp.ui.references.LanguagesFragment"
+    android:label="@string/title_languages">
+    <action
+      android:id="@+id/action_languages_to_edit"
+      app:destination="@id/languageEditFragment" />
+  </fragment>
+
+  <!-- Форма языка: languageId равен 0, если язык новый. -->
+  <fragment
+    android:id="@+id/languageEditFragment"
+    android:name="com.dkorablin.quizapp.ui.references.LanguageEditFragment"
+    android:label="@string/title_language">
+    <argument
+      android:name="languageId"
+      android:defaultValue="0L"
+      app:argType="long" />
+  </fragment>
 
   <fragment
     android:id="@+id/importFragment"

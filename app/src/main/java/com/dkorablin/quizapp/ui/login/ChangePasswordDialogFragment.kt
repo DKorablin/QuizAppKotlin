@@ -49,7 +49,7 @@ class ChangePasswordDialogFragment : DialogFragment() {
         return MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.password_title)
             .setView(binding.root)
-            .setPositiveButton(R.string.password_save, null)
+            .setPositiveButton(R.string.action_save, null)
             .setNegativeButton(R.string.action_cancel, null)
             .create()
     }

@@ -15,6 +15,8 @@ import com.dkorablin.quizapp.core.time.Clock
 import com.dkorablin.quizapp.data.AssetTestSource
 import com.dkorablin.quizapp.data.db.AppDatabase
 import com.dkorablin.quizapp.data.repository.BundledTestsLoader
+import com.dkorablin.quizapp.data.repository.LanguageRepository
+import com.dkorablin.quizapp.data.repository.RoomLanguageRepository
 import com.dkorablin.quizapp.data.repository.RoomTestRepository
 import com.dkorablin.quizapp.data.repository.TestImporter
 import com.dkorablin.quizapp.data.repository.TestRepository
@@ -47,6 +49,9 @@ class AppContainer(application: Application) {
 
     /** Единственное место, где хранятся текущий пользователь и сессия теста. */
     val sessionHolder: SessionHolder = SessionHolder(clock)
+
+    /** Справочник языков. */
+    val languageRepository: LanguageRepository by lazy { RoomLanguageRepository(database) { sessionHolder.user.value } }
 
     /** Сервис подсчёта результата. */
     val scoringService: ScoringService = ScoringService()

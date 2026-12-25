@@ -37,6 +37,7 @@ class ReferenceDaosTest {
         assertEquals(1, languages.update(LanguageEntity(id, "Kotlin")))
         assertEquals("Kotlin", languages.findById(id)?.name)
         assertEquals(listOf("HTML", "Kotlin"), languages.observeAll().first().map { it.name })
+        assertEquals(languages.observeAll().first(), languages.getAll())
 
         assertEquals(1, languages.deleteById(id))
         assertNull(languages.findById(id))

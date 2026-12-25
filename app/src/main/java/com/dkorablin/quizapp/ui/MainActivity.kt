@@ -103,7 +103,6 @@ class MainActivity : AppCompatActivity() {
                 drawerBackCallback.isEnabled = false
             }
         })
-        binding.toolbar.setNavigationOnClickListener { binding.drawerLayout.openDrawer(GravityCompat.START) }
     }
 
     /** Открывает раздел меню. Под ним в стеке остаётся только список тестов, поэтому "Назад" ведёт к списку. */
@@ -133,13 +132,23 @@ class MainActivity : AppCompatActivity() {
             updateMenu(destination.id)
             binding.toolbar.setNavigationIcon(R.drawable.ic_menu)
             binding.toolbar.setNavigationContentDescription(R.string.drawer_open)
-        } else {
+            binding.toolbar.setNavigationOnClickListener { binding.drawerLayout.openDrawer(GravityCompat.START) }
+        } else if (destination.id in SCREENS_WITHOUT_ARROW) {
             binding.toolbar.navigationIcon = null
+        } else {
+            binding.toolbar.setNavigationIcon(R.drawable.ic_arrow_back)
+            binding.toolbar.setNavigationContentDescription(R.string.navigate_back)
+            binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
         }
 
         binding.drawerLayout.closeDrawer(GravityCompat.START, false)
         binding.drawerLayout.setDrawerLockMode(
             if (isSection) DrawerLayout.LOCK_MODE_UNLOCKED else DrawerLayout.LOCK_MODE_LOCKED_CLOSED
         )
+    }
+
+    private companion object {
+        /** Экраны вне меню, у которых нет кнопки возврата: с них уходят только по собственным кнопкам. */
+        val SCREENS_WITHOUT_ARROW = setOf(R.id.loginFragment, R.id.runFragment, R.id.resultFragment, R.id.errorFragment)
     }
 }

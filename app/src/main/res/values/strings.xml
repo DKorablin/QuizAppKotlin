@@ -5,6 +5,8 @@
   <!-- Заголовки экранов -->
   <string name="title_login">Вход</string>
   <string name="title_tests">Тесты</string>
+  <string name="title_languages">Языки</string>
+  <string name="title_language">Язык</string>
   <string name="title_run">Прохождение теста</string>
   <string name="title_result">Результат</string>
   <string name="title_error">Ошибка</string>
@@ -25,6 +27,14 @@
   <!-- Общие -->
   <string name="action_cancel">Отмена</string>
   <string name="action_retry">Повторить</string>
+  <string name="action_save">Сохранить</string>
+  <string name="action_delete">Удалить</string>
+  <string name="navigate_back">Вернуться назад</string>
+  <string name="change_not_found">Запись уже удалена</string>
+  <string name="change_denied">Недостаточно прав</string>
+  <string name="change_failed">Не удалось сохранить изменения. Попробуйте ещё раз</string>
+  <string name="name_hint">Название</string>
+  <string name="name_error_empty">Введите название</string>
 
   <!-- Вход -->
   <string name="login_hint_login">Логин</string>
@@ -41,11 +51,21 @@
   <string name="password_message">Для продолжения задайте новый пароль</string>
   <string name="password_hint_new">Новый пароль</string>
   <string name="password_hint_repeat">Повторите пароль</string>
-  <string name="password_save">Сохранить</string>
   <string name="password_error_short">Минимальная длина пароля: %1$d</string>
   <string name="password_error_mismatch">Пароли не совпадают</string>
   <string name="password_error_same">Новый пароль совпадает с текущим</string>
   <string name="password_error_failed">Не удалось сохранить пароль. Попробуйте ещё раз</string>
+
+  <!-- Справочники -->
+  <string name="reference_load_error">Не удалось загрузить список</string>
+  <string name="reference_delete_description">Удалить: %1$s</string>
+  <string name="languages_description">Языки, к которым относятся темы тестов</string>
+  <string name="languages_empty">Языков пока нет</string>
+  <string name="language_add">Добавить язык</string>
+  <string name="language_delete_title">Удалить язык?</string>
+  <string name="language_deleted">Язык удалён</string>
+  <string name="language_in_use">Язык нельзя удалить: к нему привязаны темы</string>
+  <string name="language_error_duplicate">Такой язык уже есть</string>
 
   <!-- Список тестов -->
   <string name="list_empty">Нет доступных тестов</string>
