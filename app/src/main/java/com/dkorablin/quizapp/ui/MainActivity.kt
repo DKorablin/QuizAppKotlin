@@ -15,13 +15,14 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import com.dkorablin.quizapp.BuildConfig
+import com.dkorablin.quizapp.QuizApplication
 import com.dkorablin.quizapp.R
 import com.dkorablin.quizapp.databinding.ActivityMainBinding
 
 /**
  * Единственная Activity: контейнер для навигации между экранами и боковое меню.
  *
- * Меню доступно только на экране списка тестов. На экранах прохождения и результата оно закрыто,
+ * Меню доступно только на экране списка тестов. На экранах входа, прохождения и результата оно закрыто,
  * чтобы случайно не потерять сессию и не обойти правила кнопки "Назад".
  */
 class MainActivity : AppCompatActivity() {
@@ -48,6 +49,23 @@ class MainActivity : AppCompatActivity() {
         setupDrawer()
         navController.addOnDestinationChangedListener { _, destination, _ -> onDestinationChanged(destination) }
         onBackPressedDispatcher.addCallback(this, drawerBackCallback)
+        requireLogin()
+    }
+
+    /**
+     * После выгрузки процесса система восстанавливает прежний экран, но пользователь уже не известен.
+     * В этом случае вместо восстановленного экрана открывается вход.
+     */
+    private fun requireLogin() {
+        val isLoggedIn = (application as QuizApplication).container.sessionHolder.user.value != null
+        if (!isLoggedIn && navController.currentDestination?.id != R.id.loginFragment) {
+            navController.navigate(R.id.action_global_login)
+        }
+    }
+
+    private fun logout() {
+        (application as QuizApplication).container.sessionHolder.logout()
+        navController.navigate(R.id.action_global_login)
     }
 
     private fun applyWindowInsets() {
@@ -67,9 +85,11 @@ class MainActivity : AppCompatActivity() {
             // Пункты-заготовки отключены и сюда не попадают. Новый пункт добавляется веткой when.
             when (item.itemId) {
                 R.id.testsFragment -> navController.popBackStack(R.id.testsFragment, false)
+                R.id.logout -> logout()
             }
             binding.drawerLayout.closeDrawer(GravityCompat.START)
-            true
+            // Выбранным остаётся только пункт с экраном.
+            item.itemId != R.id.logout
         }
         binding.drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
             override fun onDrawerOpened(drawerView: View) {

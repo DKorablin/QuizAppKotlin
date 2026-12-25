@@ -6,6 +6,9 @@ import android.os.SystemClock
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.dkorablin.quizapp.auth.AuthRepository
+import com.dkorablin.quizapp.auth.PasswordHasher
+import com.dkorablin.quizapp.auth.RoomAuthRepository
 import com.dkorablin.quizapp.core.catalog.TestCatalog
 import com.dkorablin.quizapp.core.scoring.ScoringService
 import com.dkorablin.quizapp.core.time.Clock
@@ -38,6 +41,9 @@ class AppContainer(application: Application) {
         val catalog = TestCatalog(AssetTestSource(application.assets))
         RoomTestRepository(database, BundledTestsLoader(database, catalog, testImporter, preferences))
     }
+
+    /** Проверка логина и пароля. */
+    val authRepository: AuthRepository by lazy { RoomAuthRepository(database.userDao(), PasswordHasher()) }
 
     /** Единственное место, где хранятся текущий пользователь и сессия теста. */
     val sessionHolder: SessionHolder = SessionHolder(clock)

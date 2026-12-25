@@ -19,7 +19,7 @@ import com.dkorablin.quizapp.ui.common.formatDuration
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
-/** Экран "Список тестов" (стартовый). */
+/** Экран "Список тестов": открывается после входа. */
 class TestListFragment : Fragment() {
     private var _binding: FragmentTestListBinding? = null
     private val binding get() = checkNotNull(_binding)

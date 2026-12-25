@@ -1,0 +1,37 @@
+package com.dkorablin.quizapp
+
+import android.view.View
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
+import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import org.hamcrest.Matcher
+
+private const val TIMEOUT_WAIT_MILLIS = 8_000L
+private const val POLL_MILLIS = 250L
+
+/** Ждёт появления элемента: Espresso не знает о фоновой работе с базой и проверке пароля. */
+fun waitFor(matcher: Matcher<View>) {
+    val deadline = System.currentTimeMillis() + TIMEOUT_WAIT_MILLIS
+    while (System.currentTimeMillis() < deadline) {
+        if (runCatching { onView(matcher).check(matches(isDisplayed())) }.isSuccess) return
+        Thread.sleep(POLL_MILLIS)
+    }
+    onView(matcher).check(matches(isDisplayed()))
+}
+
+/** Заполняет форму входа и нажимает "Войти". */
+fun submitLogin(login: String, password: String) {
+    onView(withId(R.id.etLogin)).perform(replaceText(login))
+    onView(withId(R.id.etPassword)).perform(replaceText(password), closeSoftKeyboard())
+    onView(withId(R.id.btnLogin)).perform(click())
+}
+
+/** Входит под пользователем стартовой базы (пароль совпадает с логином) и ждёт список тестов. */
+fun loginAs(login: String) {
+    submitLogin(login, login)
+    waitFor(withId(R.id.rvTests))
+}

@@ -2,13 +2,31 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:app="http://schemas.android.com/apk/res-auto"
   android:id="@+id/nav_graph"
-  app:startDestination="@id/testsFragment">
+  app:startDestination="@id/loginFragment">
 
   <!-- Общий переход на экран ошибки: из любого экрана, возврат ведёт к списку тестов. -->
   <action
     android:id="@+id/action_global_error"
     app:destination="@id/errorFragment"
     app:popUpTo="@id/testsFragment" />
+
+  <!-- Выход пользователя: стек очищается, вернуться к прежним экранам нельзя. -->
+  <action
+    android:id="@+id/action_global_login"
+    app:destination="@id/loginFragment"
+    app:popUpTo="@id/nav_graph"
+    app:popUpToInclusive="true" />
+
+  <fragment
+    android:id="@+id/loginFragment"
+    android:name="com.dkorablin.quizapp.ui.login.LoginFragment"
+    android:label="@string/title_login">
+    <action
+      android:id="@+id/action_login_to_tests"
+      app:destination="@id/testsFragment"
+      app:popUpTo="@id/loginFragment"
+      app:popUpToInclusive="true" />
+  </fragment>
 
   <fragment
     android:id="@+id/testsFragment"

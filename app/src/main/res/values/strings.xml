@@ -3,6 +3,7 @@
   <string name="app_name">QuizApp</string>
 
   <!-- Заголовки экранов -->
+  <string name="title_login">Вход</string>
   <string name="title_tests">Тесты</string>
   <string name="title_run">Прохождение теста</string>
   <string name="title_result">Результат</string>
@@ -15,10 +16,21 @@
   <string name="menu_tests">Тесты</string>
   <string name="menu_history">История (скоро)</string>
   <string name="menu_help">Справка (скоро)</string>
+  <string name="menu_logout">Выйти</string>
 
   <!-- Общие -->
   <string name="action_cancel">Отмена</string>
   <string name="action_retry">Повторить</string>
+
+  <!-- Вход -->
+  <string name="login_hint_login">Логин</string>
+  <string name="login_hint_password">Пароль</string>
+  <string name="login_submit">Войти</string>
+  <string name="login_error_empty_login">Введите логин</string>
+  <string name="login_error_empty_password">Введите пароль</string>
+  <string name="login_error_wrong">Неверный логин или пароль</string>
+  <string name="login_error_blocked">Учётная запись заблокирована. Обратитесь к администратору</string>
+  <string name="login_error_failed">Не удалось выполнить вход. Попробуйте ещё раз</string>
 
   <!-- Список тестов -->
   <string name="list_empty">Нет доступных тестов</string>
