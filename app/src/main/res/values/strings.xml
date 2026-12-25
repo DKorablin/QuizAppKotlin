@@ -9,6 +9,7 @@
   <string name="title_language">Язык</string>
   <string name="title_topics">Темы</string>
   <string name="title_topic">Тема</string>
+  <string name="title_user_create">Новый пользователь</string>
   <string name="title_run">Прохождение теста</string>
   <string name="title_result">Результат</string>
   <string name="title_error">Ошибка</string>
@@ -77,6 +78,21 @@
   <string name="topic_deleted">Тема удалена</string>
   <string name="topic_in_use">Тему нельзя удалить: в ней есть тесты</string>
   <string name="topic_error_duplicate">Такая тема уже есть</string>
+
+  <!-- Пользователи -->
+  <string name="role_student">Студент</string>
+  <string name="role_teacher">Преподаватель</string>
+  <string name="role_admin">Администратор</string>
+  <string name="user_details">%1$s · %2$s</string>
+  <string name="user_add">Добавить пользователя</string>
+  <string name="user_hint_name">Имя</string>
+  <string name="user_hint_role">Роль</string>
+  <string name="user_hint_password">Начальный пароль</string>
+  <string name="user_login_rules">От 3 до 30 символов: латинские буквы, цифры, точка, дефис, подчёркивание</string>
+  <string name="user_password_note">При первом входе пользователь сменит этот пароль</string>
+  <string name="user_error_login">Допустимы латинские буквы, цифры, точка, дефис и подчёркивание, от 3 до 30 символов</string>
+  <string name="user_error_duplicate">Этот логин уже занят</string>
+  <string name="user_error_name">Введите имя</string>
 
   <!-- Список тестов -->
   <string name="list_empty">Нет доступных тестов</string>

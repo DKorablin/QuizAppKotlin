@@ -135,8 +135,17 @@
 
   <fragment
     android:id="@+id/usersFragment"
-    android:name="com.dkorablin.quizapp.ui.common.StubFragment"
-    android:label="@string/menu_users" />
+    android:name="com.dkorablin.quizapp.ui.users.UsersFragment"
+    android:label="@string/menu_users">
+    <action
+      android:id="@+id/action_users_to_create"
+      app:destination="@id/userCreateFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/userCreateFragment"
+    android:name="com.dkorablin.quizapp.ui.users.UserCreateFragment"
+    android:label="@string/title_user_create" />
 
   <fragment
     android:id="@+id/helpFragment"

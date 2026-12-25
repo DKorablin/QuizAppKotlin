@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Строка списка пользователей. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="vertical"
+  android:padding="@dimen/screen_padding">
+
+  <TextView
+    android:id="@+id/tvFullName"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    tools:text="Иванов Иван Иванович" />
+
+  <TextView
+    android:id="@+id/tvDetails"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textAppearance="?attr/textAppearanceBodyMedium"
+    tools:text="ivanov · Студент" />
+</LinearLayout>

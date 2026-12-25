@@ -19,9 +19,11 @@ import com.dkorablin.quizapp.data.repository.LanguageRepository
 import com.dkorablin.quizapp.data.repository.RoomLanguageRepository
 import com.dkorablin.quizapp.data.repository.RoomTestRepository
 import com.dkorablin.quizapp.data.repository.RoomTopicRepository
+import com.dkorablin.quizapp.data.repository.RoomUserRepository
 import com.dkorablin.quizapp.data.repository.TestImporter
 import com.dkorablin.quizapp.data.repository.TestRepository
 import com.dkorablin.quizapp.data.repository.TopicRepository
+import com.dkorablin.quizapp.data.repository.UserRepository
 
 /**
  * Ручной контейнер зависимостей. Создаётся один раз в [QuizApplication].
@@ -46,8 +48,10 @@ class AppContainer(application: Application) {
         RoomTestRepository(database, BundledTestsLoader(database, catalog, testImporter, preferences))
     }
 
+    private val passwordHasher = PasswordHasher()
+
     /** Проверка логина и пароля. */
-    val authRepository: AuthRepository by lazy { RoomAuthRepository(database.userDao(), PasswordHasher()) }
+    val authRepository: AuthRepository by lazy { RoomAuthRepository(database.userDao(), passwordHasher) }
 
     /** Единственное место, где хранятся текущий пользователь и сессия теста. */
     val sessionHolder: SessionHolder = SessionHolder(clock)
@@ -57,6 +61,9 @@ class AppContainer(application: Application) {
 
     /** Справочник тем. */
     val topicRepository: TopicRepository by lazy { RoomTopicRepository(database) { sessionHolder.user.value } }
+
+    /** Учётные записи. */
+    val userRepository: UserRepository by lazy { RoomUserRepository(database, passwordHasher) { sessionHolder.user.value } }
 
     /** Сервис подсчёта результата. */
     val scoringService: ScoringService = ScoringService()
