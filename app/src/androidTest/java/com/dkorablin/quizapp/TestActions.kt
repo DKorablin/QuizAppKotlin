@@ -1,6 +1,7 @@
 package com.dkorablin.quizapp
 
 import android.view.View
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
@@ -8,6 +9,8 @@ import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import com.dkorablin.quizapp.auth.PasswordHasher
+import kotlinx.coroutines.runBlocking
 import org.hamcrest.Matcher
 
 private const val TIMEOUT_WAIT_MILLIS = 8_000L
@@ -34,4 +37,11 @@ fun submitLogin(login: String, password: String) {
 fun loginAs(login: String, password: String = login) {
     submitLogin(login, password)
     waitFor(withId(R.id.rvTests))
+}
+
+/** Задаёт пароль пользователя [login] прямо в базе приложения. */
+fun setPassword(login: String, password: String, mustChange: Boolean) = runBlocking {
+    val users = ApplicationProvider.getApplicationContext<QuizApplication>().container.database.userDao()
+    val hash = PasswordHasher().hash(password)
+    users.updatePassword(checkNotNull(users.findByLogin(login)).user.id, hash.hash, hash.salt, mustChange)
 }

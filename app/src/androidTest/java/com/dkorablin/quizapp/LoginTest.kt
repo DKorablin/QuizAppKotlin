@@ -14,10 +14,8 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.dkorablin.quizapp.auth.PasswordHasher
 import com.dkorablin.quizapp.auth.PasswordRules
 import com.dkorablin.quizapp.ui.MainActivity
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -30,7 +28,8 @@ class LoginTest {
 
     @Before
     fun setUp() {
-        resetAdminPassword()
+        // Тесты выполняются на одной базе в любом порядке, поэтому начальный пароль возвращается каждый раз.
+        setPassword("admin", "admin", mustChange = true)
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
@@ -123,14 +122,6 @@ class LoginTest {
 
     private fun shortPasswordMessage() = ApplicationProvider.getApplicationContext<QuizApplication>()
         .getString(R.string.password_error_short, PasswordRules.MIN_LENGTH)
-
-    /** Возвращает администратору начальный пароль: тесты выполняются на одной базе в любом порядке. */
-    private fun resetAdminPassword() = runBlocking {
-        val application = ApplicationProvider.getApplicationContext<QuizApplication>()
-        val users = application.container.database.userDao()
-        val password = PasswordHasher().hash("admin")
-        users.updatePassword(checkNotNull(users.findByLogin("admin")).user.id, password.hash, password.salt, mustChange = true)
-    }
 
     private companion object {
         const val NEW_PASSWORD = "Пароль-1"
