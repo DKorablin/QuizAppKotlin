@@ -10,8 +10,8 @@ import com.dkorablin.quizapp.databinding.FragmentReferencesBinding
 /** Экран "Справочники": выбор справочника. */
 class ReferencesFragment : Fragment(R.layout.fragment_references) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        FragmentReferencesBinding.bind(view).cardLanguages.setOnClickListener {
-            findNavController().navigate(R.id.action_references_to_languages)
-        }
+        val binding = FragmentReferencesBinding.bind(view)
+        binding.cardLanguages.setOnClickListener { findNavController().navigate(R.id.action_references_to_languages) }
+        binding.cardTopics.setOnClickListener { findNavController().navigate(R.id.action_references_to_topics) }
     }
 }

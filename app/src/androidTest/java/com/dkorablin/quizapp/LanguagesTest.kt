@@ -9,8 +9,6 @@ import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.contrib.DrawerActions
-import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -60,7 +58,7 @@ class LanguagesTest {
         waitFor(withText(RENAMED))
         onView(withText(NAME)).check(doesNotExist())
 
-        delete(RENAMED)
+        deleteReference(RENAMED)
         waitFor(withText(R.string.language_deleted))
         onView(withText(RENAMED)).check(doesNotExist())
     }
@@ -76,7 +74,7 @@ class LanguagesTest {
 
     @Test
     fun languageWithTopicsIsNotDeleted() {
-        delete("Kotlin")
+        deleteReference("Kotlin")
         waitFor(withText(R.string.language_in_use))
         onView(withText("Kotlin")).check(matches(isDisplayed()))
     }
@@ -96,25 +94,13 @@ class LanguagesTest {
     }
 
     private fun openLanguages() {
-        loginAs("teacher")
-        onView(withId(R.id.drawerLayout)).perform(DrawerActions.open())
-        onView(allOf(withText(R.string.menu_references), isDescendantOfA(withId(R.id.navigationView)))).perform(click())
-        onView(withId(R.id.cardLanguages)).perform(click())
+        openReference(R.id.cardLanguages)
         waitFor(withText("Kotlin"))
     }
 
     private fun submitName(name: String) {
         onView(withId(R.id.etName)).perform(replaceText(name), closeSoftKeyboard())
         onView(withId(R.id.btnSave)).perform(click())
-    }
-
-    private fun delete(name: String) {
-        val description = ApplicationProvider.getApplicationContext<QuizApplication>().getString(
-            R.string.reference_delete_description,
-            name
-        )
-        onView(withContentDescription(description)).perform(click())
-        onView(withText(R.string.action_delete)).perform(click())
     }
 
     /** Убирает языки, которые могли остаться после прерванного теста. */

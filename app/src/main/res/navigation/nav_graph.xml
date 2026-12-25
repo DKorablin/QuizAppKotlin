@@ -83,6 +83,9 @@
     <action
       android:id="@+id/action_references_to_languages"
       app:destination="@id/languagesFragment" />
+    <action
+      android:id="@+id/action_references_to_topics"
+      app:destination="@id/topicsFragment" />
   </fragment>
 
   <fragment
@@ -101,6 +104,26 @@
     android:label="@string/title_language">
     <argument
       android:name="languageId"
+      android:defaultValue="0L"
+      app:argType="long" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/topicsFragment"
+    android:name="com.dkorablin.quizapp.ui.references.TopicsFragment"
+    android:label="@string/title_topics">
+    <action
+      android:id="@+id/action_topics_to_edit"
+      app:destination="@id/topicEditFragment" />
+  </fragment>
+
+  <!-- Форма темы: topicId равен 0, если тема новая. -->
+  <fragment
+    android:id="@+id/topicEditFragment"
+    android:name="com.dkorablin.quizapp.ui.references.TopicEditFragment"
+    android:label="@string/title_topic">
+    <argument
+      android:name="topicId"
       android:defaultValue="0L"
       app:argType="long" />
   </fragment>

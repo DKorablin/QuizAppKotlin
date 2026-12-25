@@ -7,6 +7,8 @@
   <string name="title_tests">Тесты</string>
   <string name="title_languages">Языки</string>
   <string name="title_language">Язык</string>
+  <string name="title_topics">Темы</string>
+  <string name="title_topic">Тема</string>
   <string name="title_run">Прохождение теста</string>
   <string name="title_result">Результат</string>
   <string name="title_error">Ошибка</string>
@@ -66,6 +68,15 @@
   <string name="language_deleted">Язык удалён</string>
   <string name="language_in_use">Язык нельзя удалить: к нему привязаны темы</string>
   <string name="language_error_duplicate">Такой язык уже есть</string>
+  <string name="topics_description">Темы, по которым сгруппированы тесты</string>
+  <string name="topics_empty">Тем пока нет</string>
+  <string name="topic_add">Добавить тему</string>
+  <string name="topic_no_language">Без языка</string>
+  <string name="topic_details">%1$s · Тестов: %2$d</string>
+  <string name="topic_delete_title">Удалить тему?</string>
+  <string name="topic_deleted">Тема удалена</string>
+  <string name="topic_in_use">Тему нельзя удалить: в ней есть тесты</string>
+  <string name="topic_error_duplicate">Такая тема уже есть</string>
 
   <!-- Список тестов -->
   <string name="list_empty">Нет доступных тестов</string>

@@ -15,13 +15,26 @@
     android:id="@+id/tvTitle"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
-    android:paddingVertical="@dimen/spacing_large"
+    android:paddingTop="@dimen/spacing_large"
     android:textAppearance="?attr/textAppearanceBodyLarge"
-    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintBottom_toTopOf="@id/tvDetails"
     app:layout_constraintEnd_toStartOf="@id/btnDelete"
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintTop_toTopOf="parent"
-    tools:text="Kotlin" />
+    app:layout_goneMarginBottom="@dimen/spacing_large"
+    tools:text="Основы Kotlin" />
+
+  <TextView
+    android:id="@+id/tvDetails"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:paddingBottom="@dimen/spacing_large"
+    android:textAppearance="?attr/textAppearanceBodyMedium"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toStartOf="@id/btnDelete"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/tvTitle"
+    tools:text="Kotlin · Тестов: 1" />
 
   <ImageButton
     android:id="@+id/btnDelete"

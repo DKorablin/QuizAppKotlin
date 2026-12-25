@@ -15,6 +15,8 @@ import androidx.navigation.fragment.findNavController
 import com.dkorablin.quizapp.R
 import com.dkorablin.quizapp.data.repository.ChangeResult
 import com.dkorablin.quizapp.databinding.FragmentLanguageEditBinding
+import com.dkorablin.quizapp.ui.common.NameError
+import com.dkorablin.quizapp.ui.common.failureMessage
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -61,16 +63,11 @@ class LanguageEditFragment : Fragment() {
     }
 
     private fun handleResult(result: ChangeResult) {
-        val message = when (result) {
-            ChangeResult.DONE -> {
-                findNavController().popBackStack()
-                return
-            }
-            ChangeResult.NOT_FOUND -> R.string.change_not_found
-            ChangeResult.DENIED -> R.string.change_denied
-            ChangeResult.DUPLICATE, ChangeResult.IN_USE, ChangeResult.FAILED -> R.string.change_failed
+        if (result == ChangeResult.DONE) {
+            findNavController().popBackStack()
+        } else {
+            Snackbar.make(binding.root, result.failureMessage, Snackbar.LENGTH_LONG).show()
         }
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
     }
 
     override fun onDestroyView() {

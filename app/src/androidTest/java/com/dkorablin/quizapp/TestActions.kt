@@ -1,16 +1,22 @@
 package com.dkorablin.quizapp
 
 import android.view.View
+import androidx.annotation.IdRes
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.contrib.DrawerActions
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.dkorablin.quizapp.auth.PasswordHasher
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.Matcher
 
 private const val TIMEOUT_WAIT_MILLIS = 8_000L
@@ -37,6 +43,21 @@ fun submitLogin(login: String, password: String) {
 fun loginAs(login: String, password: String = login) {
     submitLogin(login, password)
     waitFor(withId(R.id.rvTests))
+}
+
+/** Входит под преподавателем и открывает справочник, карточка которого имеет идентификатор [cardId]. */
+fun openReference(@IdRes cardId: Int) {
+    loginAs("teacher")
+    onView(withId(R.id.drawerLayout)).perform(DrawerActions.open())
+    onView(allOf(withText(R.string.menu_references), isDescendantOfA(withId(R.id.navigationView)))).perform(click())
+    onView(withId(cardId)).perform(click())
+}
+
+/** Нажимает кнопку удаления записи справочника [name] и подтверждает удаление. */
+fun deleteReference(name: String) {
+    val application = ApplicationProvider.getApplicationContext<QuizApplication>()
+    onView(withContentDescription(application.getString(R.string.reference_delete_description, name))).perform(click())
+    onView(withText(R.string.action_delete)).perform(click())
 }
 
 /** Задаёт пароль пользователя [login] прямо в базе приложения. */

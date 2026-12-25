@@ -79,6 +79,10 @@ interface TopicDao {
     )
     fun observeAll(): Flow<List<TopicDetails>>
 
+    /** Все темы на текущий момент. */
+    @Query("SELECT * FROM Topics ORDER BY Id")
+    suspend fun getAll(): List<TopicEntity>
+
     /** Тема по идентификатору. */
     @Query("SELECT * FROM Topics WHERE Id = :id")
     suspend fun findById(id: Long): TopicEntity?

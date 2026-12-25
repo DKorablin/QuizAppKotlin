@@ -59,6 +59,7 @@ class ReferenceDaosTest {
         val withoutLanguage = topics.insert(TopicEntity(languageId = null, name = "Основы"))
 
         assertEquals(withLanguage, topics.find(kotlin, "Основы")?.id)
+        assertEquals(listOf(withLanguage, withoutLanguage), topics.getAll().map { it.id })
         assertEquals(withoutLanguage, topics.find(null, "Основы")?.id)
         assertNull(topics.find(null, "Коллекции"))
         assertTrue(isRejected { topics.insert(TopicEntity(languageId = kotlin, name = "Основы")) })

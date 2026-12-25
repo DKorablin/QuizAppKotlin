@@ -10,6 +10,8 @@ import com.dkorablin.quizapp.appContainer
 import com.dkorablin.quizapp.data.db.entity.LanguageEntity
 import com.dkorablin.quizapp.data.repository.ChangeResult
 import com.dkorablin.quizapp.data.repository.LanguageRepository
+import com.dkorablin.quizapp.ui.common.NameError
+import com.dkorablin.quizapp.ui.common.normalizeName
 import com.dkorablin.quizapp.ui.common.safeChange
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -19,15 +21,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-/** Ошибка в поле "Название". */
-enum class NameError {
-    /** Название не заполнено. */
-    EMPTY,
-
-    /** Такое название уже есть. */
-    DUPLICATE
-}
 
 /** Состояние формы языка. [isBusy] - идёт чтение или сохранение, кнопка недоступна. */
 data class LanguageEditState(val name: String = "", val nameError: NameError? = null, val isBusy: Boolean = false)
@@ -59,7 +52,7 @@ class LanguageEditViewModel(private val repository: LanguageRepository, private 
     /** Проверяет и сохраняет язык. Лишние пробелы в названии убираются. */
     fun save() {
         if (_state.value.isBusy) return
-        val name = _state.value.name.trim().replace(SPACES, " ")
+        val name = _state.value.name.normalizeName()
         if (name.isEmpty()) {
             _state.update { it.copy(nameError = NameError.EMPTY) }
             return
@@ -89,8 +82,6 @@ class LanguageEditViewModel(private val repository: LanguageRepository, private 
     companion object {
         /** Аргумент экрана с идентификатором языка; совпадает с `argument` в `nav_graph.xml`. */
         const val KEY_ID = "languageId"
-
-        private val SPACES = Regex("\\s+")
 
         /** Фабрика, берущая зависимости из [com.dkorablin.quizapp.AppContainer]. */
         val Factory: ViewModelProvider.Factory = viewModelFactory {

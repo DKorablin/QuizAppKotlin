@@ -18,8 +18,10 @@ import com.dkorablin.quizapp.data.repository.BundledTestsLoader
 import com.dkorablin.quizapp.data.repository.LanguageRepository
 import com.dkorablin.quizapp.data.repository.RoomLanguageRepository
 import com.dkorablin.quizapp.data.repository.RoomTestRepository
+import com.dkorablin.quizapp.data.repository.RoomTopicRepository
 import com.dkorablin.quizapp.data.repository.TestImporter
 import com.dkorablin.quizapp.data.repository.TestRepository
+import com.dkorablin.quizapp.data.repository.TopicRepository
 
 /**
  * Ручной контейнер зависимостей. Создаётся один раз в [QuizApplication].
@@ -52,6 +54,9 @@ class AppContainer(application: Application) {
 
     /** Справочник языков. */
     val languageRepository: LanguageRepository by lazy { RoomLanguageRepository(database) { sessionHolder.user.value } }
+
+    /** Справочник тем. */
+    val topicRepository: TopicRepository by lazy { RoomTopicRepository(database) { sessionHolder.user.value } }
 
     /** Сервис подсчёта результата. */
     val scoringService: ScoringService = ScoringService()
