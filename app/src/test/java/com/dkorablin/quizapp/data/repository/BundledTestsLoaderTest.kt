@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dkorablin.quizapp.core.catalog.CatalogEntry
 import com.dkorablin.quizapp.core.catalog.TestCatalog
+import com.dkorablin.quizapp.core.parsing.TestExporter
+import com.dkorablin.quizapp.core.parsing.TestParser
 import com.dkorablin.quizapp.data.AssetTestSource
 import com.dkorablin.quizapp.data.db.AppDatabase
 import kotlinx.coroutines.flow.first
@@ -46,6 +48,15 @@ class BundledTestsLoaderTest {
         assertEquals(expected, saved.map { it.test.toQuizTest(db.questionDao().getByTest(it.test.id)) })
         val teacher = db.userDao().findByLogin("teacher")?.user?.id
         assertEquals(setOf(teacher), saved.map { it.test.authorId }.toSet())
+    }
+
+    @Test
+    fun `тесты из базы после экспорта и разбора не меняются`(): Unit = runBlocking {
+        newLoader().ensureLoaded()
+
+        val tests = db.testDao().observeList().first().map { it.test.toQuizTest(db.questionDao().getByTest(it.test.id)) }
+        assertEquals(5, tests.size)
+        assertEquals(tests, tests.map { TestParser().parse(TestExporter().toBytes(it)) })
     }
 
     @Test

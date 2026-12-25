@@ -34,7 +34,7 @@
 
 | Модуль | Содержимое |
 | --- | --- |
-| `:core` | Чистый Kotlin/JVM без Android: модель, парсер и валидатор JSON, каталог тестов, сессия, подсчёт результата, нормализация текста |
+| `:core` | Чистый Kotlin/JVM без Android: модель, парсер, валидатор и экспорт JSON, каталог тестов, сессия, подсчёт результата, нормализация текста |
 | `:app` | Android: Fragment + XML + RecyclerView + ConstraintLayout (`layout-land` для альбомной), ViewModel + StateFlow, Navigation Component |
 | `schema/test.schema.json` | JSON Schema для подсказок в редакторе |
 
