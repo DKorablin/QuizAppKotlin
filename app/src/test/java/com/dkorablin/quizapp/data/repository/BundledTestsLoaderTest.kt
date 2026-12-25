@@ -1,6 +1,7 @@
 package com.dkorablin.quizapp.data.repository
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dkorablin.quizapp.core.catalog.CatalogEntry
@@ -64,6 +65,20 @@ class BundledTestsLoaderTest {
         val jobs = List(3) { launch { loader.ensureLoaded() } }
         jobs.forEach { it.join() }
         assertEquals(5, db.testDao().observeList().first().size)
+    }
+
+    @Test
+    fun `после загрузки тесты записаны в файл базы, а не только в журнал`(): Unit = runBlocking {
+        newLoader().ensureLoaded()
+        // Файл без журнала WAL - худший случай внезапного отключения питания.
+        val copy = context.getDatabasePath(AppDatabase.FILE_NAME).copyTo(context.getDatabasePath("copy.db"), overwrite = true)
+        SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY).use { file ->
+            val count = file.rawQuery("SELECT COUNT(*) FROM Tests", null).use { cursor ->
+                cursor.moveToFirst()
+                cursor.getInt(0)
+            }
+            assertEquals(5, count)
+        }
     }
 
     private fun newLoader(): BundledTestsLoader {
