@@ -1,6 +1,7 @@
 package com.dkorablin.quizapp
 
 import android.app.Application
+import android.content.Context
 import android.os.SystemClock
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -9,6 +10,11 @@ import com.dkorablin.quizapp.core.catalog.TestCatalog
 import com.dkorablin.quizapp.core.scoring.ScoringService
 import com.dkorablin.quizapp.core.time.Clock
 import com.dkorablin.quizapp.data.AssetTestSource
+import com.dkorablin.quizapp.data.db.AppDatabase
+import com.dkorablin.quizapp.data.repository.BundledTestsLoader
+import com.dkorablin.quizapp.data.repository.RoomTestRepository
+import com.dkorablin.quizapp.data.repository.TestImporter
+import com.dkorablin.quizapp.data.repository.TestRepository
 
 /**
  * Ручной контейнер зависимостей. Создаётся один раз в [QuizApplication].
@@ -20,14 +26,28 @@ class AppContainer(application: Application) {
     /** Монотонные часы: идут и в режиме сна, не зависят от смены системного времени. */
     val clock: Clock = Clock { SystemClock.elapsedRealtime() }
 
-    /** Каталог тестов из `assets/tests`. */
-    val testCatalog: TestCatalog = TestCatalog(AssetTestSource(application.assets))
+    /** База данных. Файл открывается при первом запросе, а не при создании контейнера. */
+    val database: AppDatabase by lazy { AppDatabase.open(application) }
+
+    /** Запись тестов в базу: общая для всех видов импорта. */
+    val testImporter: TestImporter by lazy { TestImporter(database) }
+
+    /** Тесты для экранов. При первом чтении в базу загружаются тесты из `assets/tests`. */
+    val testRepository: TestRepository by lazy {
+        val preferences = application.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        val catalog = TestCatalog(AssetTestSource(application.assets))
+        RoomTestRepository(database, BundledTestsLoader(database, catalog, testImporter, preferences))
+    }
 
     /** Единственное место, где хранится текущая сессия. */
     val sessionHolder: SessionHolder = SessionHolder(clock)
 
     /** Сервис подсчёта результата. */
     val scoringService: ScoringService = ScoringService()
+
+    private companion object {
+        const val PREFERENCES_NAME = "quizapp"
+    }
 }
 
 /** Контейнер зависимостей из [Fragment]. */

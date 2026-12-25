@@ -16,6 +16,7 @@ import com.dkorablin.quizapp.R
 import com.dkorablin.quizapp.databinding.FragmentTestListBinding
 import com.dkorablin.quizapp.ui.common.ConfirmDialogFragment
 import com.dkorablin.quizapp.ui.common.formatDuration
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /** Экран "Список тестов" (стартовый). */
@@ -27,7 +28,7 @@ class TestListFragment : Fragment() {
 
     private val adapter = TestListAdapter(
         onStart = ::confirmStart,
-        onToggleDescription = { viewModel.toggleDescription(it.fileName) }
+        onToggleDescription = { viewModel.toggleDescription(it.id) }
     )
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -42,15 +43,13 @@ class TestListFragment : Fragment() {
 
         // Диалог подтверждения старта отвечает через Fragment Result API и переживает поворот.
         childFragmentManager.setFragmentResultListener(REQUEST_START, viewLifecycleOwner) { _, result ->
-            val fileName = result.getString(KEY_FILE_NAME).orEmpty()
-            if (viewModel.startTest(fileName)) {
-                findNavController().navigate(R.id.action_tests_to_run)
-            }
+            viewModel.startTest(result.getLong(KEY_TEST_ID))
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect(::render)
+                launch { viewModel.state.collect(::render) }
+                launch { viewModel.events.collect(::handleEvent) }
             }
         }
     }
@@ -63,14 +62,21 @@ class TestListFragment : Fragment() {
         adapter.submitList(state.items)
     }
 
-    private fun confirmStart(item: TestListItem.Test) {
+    private fun handleEvent(event: TestListEvent) {
+        when (event) {
+            TestListEvent.OpenRun -> findNavController().navigate(R.id.action_tests_to_run)
+            TestListEvent.StartFailed -> Snackbar.make(binding.root, R.string.start_failed, Snackbar.LENGTH_LONG).show()
+        }
+    }
+
+    private fun confirmStart(item: TestListItem) {
         ConfirmDialogFragment.show(
             manager = childFragmentManager,
             requestKey = REQUEST_START,
             title = getString(R.string.start_title),
-            message = getString(R.string.start_message, requireContext().formatDuration(item.test.timeLimitSeconds)),
+            message = getString(R.string.start_message, requireContext().formatDuration(item.summary.test.timeLimitSeconds)),
             positive = getString(R.string.start_confirm),
-            extras = bundleOf(KEY_FILE_NAME to item.fileName)
+            extras = bundleOf(KEY_TEST_ID to item.id)
         )
     }
 
@@ -82,6 +88,6 @@ class TestListFragment : Fragment() {
 
     private companion object {
         const val REQUEST_START = "start_test"
-        const val KEY_FILE_NAME = "fileName"
+        const val KEY_TEST_ID = "testId"
     }
 }
