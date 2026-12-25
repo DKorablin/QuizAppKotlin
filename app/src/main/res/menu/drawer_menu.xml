@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Боковое меню. Рабочие пункты - тесты и выход, остальные - заготовки для будущих экранов.
-  Чтобы добавить экран: пункт здесь, destination в res/navigation/nav_graph.xml и ветка в MainActivity.
--->
+<!-- Боковое меню. Идентификатор раздела совпадает с экраном в nav_graph.xml, видимость по роли задаёт DrawerMenu. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
   <group android:checkableBehavior="single">
     <item
       android:id="@+id/testsFragment"
-      android:checked="true"
       android:icon="@drawable/ic_list"
       android:title="@string/menu_tests" />
     <item
-      android:id="@+id/historyPlaceholder"
-      android:enabled="false"
-      android:icon="@drawable/ic_list"
+      android:id="@+id/historyFragment"
+      android:icon="@drawable/ic_history"
       android:title="@string/menu_history" />
     <item
-      android:id="@+id/helpPlaceholder"
-      android:enabled="false"
-      android:icon="@drawable/ic_list"
+      android:id="@+id/referencesFragment"
+      android:icon="@drawable/ic_book"
+      android:title="@string/menu_references" />
+    <item
+      android:id="@+id/importFragment"
+      android:icon="@drawable/ic_cloud_download"
+      android:title="@string/menu_import" />
+    <item
+      android:id="@+id/usersFragment"
+      android:icon="@drawable/ic_people"
+      android:title="@string/menu_users" />
+    <item
+      android:id="@+id/helpFragment"
+      android:icon="@drawable/ic_help"
       android:title="@string/menu_help" />
   </group>
   <!-- Отдельная группа рисует разделитель; выход не бывает выбранным пунктом. -->

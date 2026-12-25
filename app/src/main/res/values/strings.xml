@@ -14,9 +14,13 @@
   <string name="drawer_subtitle">Тестирование без интернета</string>
   <string name="drawer_version">Версия %1$s</string>
   <string name="menu_tests">Тесты</string>
-  <string name="menu_history">История (скоро)</string>
-  <string name="menu_help">Справка (скоро)</string>
-  <string name="menu_logout">Выйти</string>
+  <string name="menu_history">История</string>
+  <string name="menu_references">Справочники</string>
+  <string name="menu_import">Импорт из GitHub</string>
+  <string name="menu_users">Пользователи</string>
+  <string name="menu_help">Справка</string>
+  <string name="menu_logout">Выход</string>
+  <string name="section_in_progress">Раздел в разработке</string>
 
   <!-- Общие -->
   <string name="action_cancel">Отмена</string>

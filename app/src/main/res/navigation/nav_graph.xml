@@ -69,4 +69,30 @@
       android:defaultValue=""
       app:argType="string" />
   </fragment>
+
+  <!-- Разделы бокового меню. Пустой StubFragment заменяется настоящим экраном на своём этапе. -->
+  <fragment
+    android:id="@+id/historyFragment"
+    android:name="com.dkorablin.quizapp.ui.common.StubFragment"
+    android:label="@string/menu_history" />
+
+  <fragment
+    android:id="@+id/referencesFragment"
+    android:name="com.dkorablin.quizapp.ui.common.StubFragment"
+    android:label="@string/menu_references" />
+
+  <fragment
+    android:id="@+id/importFragment"
+    android:name="com.dkorablin.quizapp.ui.common.StubFragment"
+    android:label="@string/menu_import" />
+
+  <fragment
+    android:id="@+id/usersFragment"
+    android:name="com.dkorablin.quizapp.ui.common.StubFragment"
+    android:label="@string/menu_users" />
+
+  <fragment
+    android:id="@+id/helpFragment"
+    android:name="com.dkorablin.quizapp.ui.common.StubFragment"
+    android:label="@string/menu_help" />
 </navigation>

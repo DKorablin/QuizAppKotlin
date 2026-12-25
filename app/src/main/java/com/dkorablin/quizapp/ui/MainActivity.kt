@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.IdRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
@@ -14,6 +15,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.navOptions
 import com.dkorablin.quizapp.BuildConfig
 import com.dkorablin.quizapp.QuizApplication
 import com.dkorablin.quizapp.R
@@ -22,8 +24,9 @@ import com.dkorablin.quizapp.databinding.ActivityMainBinding
 /**
  * Единственная Activity: контейнер для навигации между экранами и боковое меню.
  *
- * Меню доступно только на экране списка тестов. На экранах входа, прохождения и результата оно закрыто,
- * чтобы случайно не потерять сессию и не обойти правила кнопки "Назад".
+ * Меню доступно на экранах его разделов ([DrawerMenu]), состав пунктов зависит от роли.
+ * На экранах входа, прохождения и результата оно закрыто, чтобы случайно не потерять сессию
+ * и не обойти правила кнопки "Назад".
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -69,10 +72,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyWindowInsets() {
+        val header = binding.navigationView.getHeaderView(0)
+        val headerPadding = resources.getDimensionPixelSize(R.dimen.screen_padding)
         ViewCompat.setOnApplyWindowInsetsListener(binding.contentRoot) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             view.updatePadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            // Фон шапки меню заходит под строку состояния, а текст начинается ниже неё.
+            header.updatePadding(top = bars.top + headerPadding)
             insets
         }
     }
@@ -82,14 +89,10 @@ class MainActivity : AppCompatActivity() {
         header.findViewById<TextView>(R.id.tvDrawerVersion).text = getString(R.string.drawer_version, BuildConfig.VERSION_NAME)
 
         binding.navigationView.setNavigationItemSelectedListener { item ->
-            // Пункты-заготовки отключены и сюда не попадают. Новый пункт добавляется веткой when.
-            when (item.itemId) {
-                R.id.testsFragment -> navController.popBackStack(R.id.testsFragment, false)
-                R.id.logout -> logout()
-            }
             binding.drawerLayout.closeDrawer(GravityCompat.START)
-            // Выбранным остаётся только пункт с экраном.
-            item.itemId != R.id.logout
+            if (item.itemId == R.id.logout) logout() else openSection(item.itemId)
+            // Выбранный пункт отмечает onDestinationChanged: так он верен и после кнопки "Назад".
+            false
         }
         binding.drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
             override fun onDrawerOpened(drawerView: View) {
@@ -103,14 +106,31 @@ class MainActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener { binding.drawerLayout.openDrawer(GravityCompat.START) }
     }
 
+    /** Открывает раздел меню. Под ним в стеке остаётся только список тестов, поэтому "Назад" ведёт к списку. */
+    private fun openSection(@IdRes sectionId: Int) {
+        when (sectionId) {
+            navController.currentDestination?.id -> Unit
+            R.id.testsFragment -> navController.popBackStack(R.id.testsFragment, false)
+            else -> navController.navigate(sectionId, null, navOptions { popUpTo(R.id.testsFragment) })
+        }
+    }
+
+    /** Показывает разделы, доступные текущему пользователю, и отмечает раздел [sectionId]. */
+    private fun updateMenu(@IdRes sectionId: Int) {
+        val available = DrawerMenu.sectionsFor((application as QuizApplication).container.sessionHolder.user.value)
+        DrawerMenu.all.forEach { binding.navigationView.menu.findItem(it).isVisible = it in available }
+        binding.navigationView.setCheckedItem(sectionId)
+    }
+
     private fun onDestinationChanged(destination: NavDestination) {
-        val isList = destination.id == R.id.testsFragment
+        val isSection = DrawerMenu.isSection(destination.id)
         val isRun = destination.id == R.id.runFragment
 
         binding.toolbar.title = destination.label
         // На экране теста название и таймер показывает сам экран, поэтому панель скрыта и место отдано вопросу.
         binding.toolbar.visibility = if (isRun) View.GONE else View.VISIBLE
-        if (isList) {
+        if (isSection) {
+            updateMenu(destination.id)
             binding.toolbar.setNavigationIcon(R.drawable.ic_menu)
             binding.toolbar.setNavigationContentDescription(R.string.drawer_open)
         } else {
@@ -119,7 +139,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.drawerLayout.closeDrawer(GravityCompat.START, false)
         binding.drawerLayout.setDrawerLockMode(
-            if (isList) DrawerLayout.LOCK_MODE_UNLOCKED else DrawerLayout.LOCK_MODE_LOCKED_CLOSED
+            if (isSection) DrawerLayout.LOCK_MODE_UNLOCKED else DrawerLayout.LOCK_MODE_LOCKED_CLOSED
         )
     }
 }
