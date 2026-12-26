@@ -80,6 +80,34 @@
         android:saveEnabled="false" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <com.google.android.material.imageview.ShapeableImageView
+      android:id="@+id/ivCover"
+      android:layout_width="0dp"
+      android:layout_height="@dimen/cover_height"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:contentDescription="@string/cover_description"
+      android:scaleType="centerCrop"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilDescription"
+      app:layout_constraintWidth_max="@dimen/form_max_width"
+      app:shapeAppearance="?attr/shapeAppearanceCornerMedium" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnPhoto"
+      style="?attr/materialButtonOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/cover_take"
+      app:icon="@drawable/ic_camera"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/ivCover"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
     <com.google.android.material.textfield.TextInputLayout
       android:id="@+id/tilTime"
       style="?attr/textInputOutlinedStyle"
@@ -89,7 +117,7 @@
       android:hint="@string/test_hint_time"
       app:layout_constraintEnd_toEndOf="parent"
       app:layout_constraintStart_toStartOf="parent"
-      app:layout_constraintTop_toBottomOf="@id/tilDescription"
+      app:layout_constraintTop_toBottomOf="@id/btnPhoto"
       app:layout_constraintWidth_max="@dimen/form_max_width">
 
       <com.google.android.material.textfield.TextInputEditText

@@ -45,7 +45,8 @@ class RoomTestManagementRepositoryTest {
             shuffleQuestions = true,
             shuffleOptions = true,
             showCorrectAnswers = false,
-            status = TestStatus.DRAFT
+            status = TestStatus.DRAFT,
+            coverPath = "covers/1.jpg"
         )
         user = CurrentUser(author, "author", "Автор", UserRole.TEACHER)
     }
@@ -176,7 +177,8 @@ class RoomTestManagementRepositoryTest {
         shuffleQuestions,
         shuffleOptions,
         showCorrectAnswers,
-        status
+        status,
+        coverPath
     )
 
     private suspend fun visibleIds() = repository.observeEditable().first().map { it.test.id }

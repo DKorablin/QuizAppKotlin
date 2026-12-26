@@ -12,6 +12,7 @@
   <dimen name="dialog_padding">24dp</dimen>
   <!-- Ширина полей формы на планшете и в альбомной ориентации. -->
   <dimen name="form_max_width">480dp</dimen>
+  <dimen name="cover_height">180dp</dimen>
   <dimen name="card_corner_radius">12dp</dimen>
   <dimen name="number_corner_radius">8dp</dimen>
   <dimen name="number_stroke_width">1dp</dimen>

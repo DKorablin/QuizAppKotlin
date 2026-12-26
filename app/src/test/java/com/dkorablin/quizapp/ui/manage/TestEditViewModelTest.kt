@@ -1,7 +1,11 @@
 package com.dkorablin.quizapp.ui.manage
 
+import android.graphics.Bitmap
+import androidx.lifecycle.SavedStateHandle
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dkorablin.quizapp.core.parsing.ErrorKind
 import com.dkorablin.quizapp.core.parsing.TestFormatError
+import com.dkorablin.quizapp.data.CoverStorage
 import com.dkorablin.quizapp.data.db.dao.TestSummary
 import com.dkorablin.quizapp.data.db.dao.TopicDetails
 import com.dkorablin.quizapp.data.db.entity.TestEntity
@@ -12,6 +16,7 @@ import com.dkorablin.quizapp.data.repository.TestManagementRepository
 import com.dkorablin.quizapp.data.repository.TestSaveResult
 import com.dkorablin.quizapp.data.repository.TestSettings
 import com.dkorablin.quizapp.data.repository.TopicRepository
+import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,25 +32,32 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /** Проверяет форму теста: заполнение, проверку полей и сохранение. */
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
 class TestEditViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val tests = FakeTests()
     private val topics = FakeTopics()
+    private val covers = FakeCovers()
+    private var saved = SavedStateHandle()
 
     private class FakeTests : TestManagementRepository {
         val saved = mutableListOf<Pair<Long, TestSettings>>()
+        var test = TEST
         var errors = emptyList<TestFormatError>()
         var answer: suspend () -> ChangeResult = { ChangeResult.DONE }
 
         override fun observeEditable(): Flow<List<TestSummary>> = emptyFlow()
 
-        override suspend fun find(id: Long): TestEntity? = TEST.takeIf { it.id == id }
+        override suspend fun find(id: Long): TestEntity? = test.takeIf { it.id == id }
 
         override suspend fun save(id: Long, settings: TestSettings): TestSaveResult {
             saved += id to settings
@@ -65,6 +77,30 @@ class TestEditViewModelTest {
         override suspend fun save(topic: TopicEntity): ChangeResult = ChangeResult.DONE
 
         override suspend fun delete(id: Long): ChangeResult = ChangeResult.DONE
+    }
+
+    /** Обложки в памяти: [images] содержит файлы, которые читаются как изображение. */
+    private class FakeCovers : CoverStorage {
+        val images = mutableSetOf<File>()
+        val stored = mutableListOf<String>()
+        val kept = mutableListOf<File?>()
+        var fails = false
+
+        override suspend fun newPhoto(keep: File?): File? {
+            kept += keep
+            return File("photo-${kept.size}").takeUnless { fails }
+        }
+
+        override suspend fun store(photo: File): String? = if (fails) null else "covers/${photo.name}".also { stored += it }
+
+        override suspend fun delete(path: String) {
+            stored -= path
+        }
+
+        override fun find(path: String): File = File(path)
+
+        override suspend fun load(file: File, maxSize: Int): Bitmap? =
+            if (file in images) Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888) else null
     }
 
     @Before
@@ -195,7 +231,102 @@ class TestEditViewModelTest {
         assertTrue(viewModel.state.value.publishErrors.isEmpty())
     }
 
-    private fun open(id: Long) = TestEditViewModel(tests, topics, id)
+    @Test
+    fun `снимок становится обложкой только при сохранении теста`() = runTest(dispatcher) {
+        val viewModel = open(TEST.id)
+        val photo = takePhoto(viewModel)
+        assertEquals(photo, viewModel.state.value.form.photo)
+        assertNotNull(viewModel.state.value.cover)
+        assertTrue(covers.stored.isEmpty())
+
+        viewModel.save()
+        assertEquals(ChangeResult.DONE, viewModel.results.first())
+        assertEquals("covers/photo-1", tests.saved.single().second.coverPath)
+        assertEquals(listOf("covers/photo-1"), covers.stored)
+    }
+
+    @Test
+    fun `отказ от съёмки оставляет прежний снимок и позволяет снять снова`() = runTest(dispatcher) {
+        val viewModel = open(TEST.id)
+        val photo = takePhoto(viewModel)
+        viewModel.preparePhoto()
+        // Повторное нажатие, пока открывается камера, не готовит второй файл.
+        viewModel.preparePhoto()
+        viewModel.photoEvents.first()
+        viewModel.onPhotoResult(isTaken = false)
+        assertEquals(photo, viewModel.state.value.form.photo)
+        assertEquals(listOf(null, photo), covers.kept)
+        viewModel.preparePhoto()
+        assertEquals(PhotoEvent.Take(File("photo-3")), viewModel.photoEvents.first())
+    }
+
+    @Test
+    fun `нечитаемый снимок и сбой диска показываются сообщением`() = runTest(dispatcher) {
+        val viewModel = open(TEST.id)
+        viewModel.preparePhoto()
+        viewModel.photoEvents.first()
+        viewModel.onPhotoResult(isTaken = true)
+        assertEquals(PhotoEvent.Failed, viewModel.photoEvents.first())
+        assertNull(viewModel.state.value.form.photo)
+
+        takePhoto(viewModel)
+        covers.fails = true
+        viewModel.preparePhoto()
+        assertEquals(PhotoEvent.Failed, viewModel.photoEvents.first())
+        viewModel.save()
+        assertEquals(ChangeResult.FAILED, viewModel.results.first())
+        assertTrue(tests.saved.isEmpty())
+    }
+
+    @Test
+    fun `если тест не сохранён, копия снимка удаляется`() = runTest(dispatcher) {
+        val viewModel = open(TEST.id)
+        takePhoto(viewModel)
+        tests.answer = { ChangeResult.DENIED }
+        viewModel.save()
+        assertEquals(ChangeResult.DENIED, viewModel.results.first())
+        tests.answer = { error("база недоступна") }
+        viewModel.save()
+        assertEquals(ChangeResult.FAILED, viewModel.results.first())
+        assertTrue(covers.stored.isEmpty())
+    }
+
+    @Test
+    fun `форма и снимок восстанавливаются, если экран уничтожен во время съёмки`() = runTest(dispatcher) {
+        val before = open(TEST.id)
+        before.edit { copy(title = "Введено до съёмки") }
+        before.preparePhoto()
+        val photo = (before.photoEvents.first() as PhotoEvent.Take).file
+        covers.images += photo
+
+        val after = TestEditViewModel(tests, topics, covers, saved)
+        after.onPhotoResult(isTaken = true)
+        assertEquals("Введено до съёмки" to photo, after.state.value.form.let { it.title to it.photo })
+        assertNotNull(after.state.value.cover)
+    }
+
+    @Test
+    fun `сохранённая обложка показывается и не теряется при правке`() {
+        covers.images += File("covers/old.jpg")
+        tests.test = TEST.copy(coverPath = "covers/old.jpg")
+        val viewModel = open(TEST.id)
+        assertNotNull(viewModel.state.value.cover)
+        viewModel.save()
+        assertEquals("covers/old.jpg", tests.saved.single().second.coverPath)
+    }
+
+    private suspend fun takePhoto(viewModel: TestEditViewModel): File {
+        viewModel.preparePhoto()
+        val photo = (viewModel.photoEvents.first() as PhotoEvent.Take).file
+        covers.images += photo
+        viewModel.onPhotoResult(isTaken = true)
+        return photo
+    }
+
+    private fun open(id: Long): TestEditViewModel {
+        saved = SavedStateHandle(mapOf(TestEditViewModel.KEY_ID to id))
+        return TestEditViewModel(tests, topics, covers, saved)
+    }
 
     private companion object {
         val TOPICS = listOf(TopicDetails(TopicEntity(1, null, "Общие"), null, 0), TopicDetails(TopicEntity(2, 1, "Основы"), "Kotlin", 1))

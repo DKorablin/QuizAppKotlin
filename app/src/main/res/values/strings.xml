@@ -124,6 +124,11 @@
   <string name="test_shuffle_questions">Перемешивать вопросы</string>
   <string name="test_shuffle_options">Перемешивать варианты ответа</string>
   <string name="test_show_correct">Показывать правильные ответы после теста</string>
+  <string name="cover_description">Обложка теста</string>
+  <string name="cover_take">Снять обложку</string>
+  <string name="cover_retake">Переснять обложку</string>
+  <string name="cover_no_camera">На устройстве нет приложения камеры</string>
+  <string name="cover_failed">Не удалось получить снимок. Попробуйте ещё раз</string>
   <string name="test_published">Опубликован (виден студентам)</string>
   <string name="test_publish_errors">Тест нельзя опубликовать, исправьте и сохраните снова:</string>
   <string name="test_publish_more_errors">Ещё ошибок: %1$d</string>

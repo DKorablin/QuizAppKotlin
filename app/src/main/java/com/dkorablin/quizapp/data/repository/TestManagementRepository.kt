@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 /**
  * Настройки теста, которые задаёт преподаватель.
  *
+ * @property coverPath путь к файлу обложки (`Tests.CoverPath`) или `null`, если её нет.
  * @property status опубликованный тест виден студентам, поэтому перед сохранением он проверяется.
  */
 data class TestSettings(
@@ -26,7 +27,8 @@ data class TestSettings(
     val shuffleQuestions: Boolean,
     val shuffleOptions: Boolean,
     val showCorrectAnswers: Boolean,
-    val status: TestStatus
+    val status: TestStatus,
+    val coverPath: String? = null
 )
 
 /**
@@ -118,6 +120,7 @@ class RoomTestManagementRepository(
             shuffleOptions = settings.shuffleOptions,
             showCorrectAnswers = settings.showCorrectAnswers,
             status = settings.status,
+            coverPath = settings.coverPath,
             createdAt = timestamp,
             updatedAt = timestamp
         )
@@ -133,6 +136,7 @@ class RoomTestManagementRepository(
         shuffleOptions = settings.shuffleOptions,
         showCorrectAnswers = settings.showCorrectAnswers,
         status = settings.status,
+        coverPath = settings.coverPath,
         updatedAt = now()
     )
 

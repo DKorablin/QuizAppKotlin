@@ -1,10 +1,14 @@
 package com.dkorablin.quizapp.ui.manage
 
+import android.content.ActivityNotFoundException
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.core.content.FileProvider
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -23,14 +27,18 @@ import com.dkorablin.quizapp.ui.common.failureMessage
 import com.dkorablin.quizapp.ui.common.showText
 import com.dkorablin.quizapp.ui.common.toPublishMessage
 import com.google.android.material.snackbar.Snackbar
+import java.io.File
 import kotlinx.coroutines.launch
 
-/** Форма теста: тема, название, описание, время, проходной балл, правила показа, статус и переход к вопросам. */
+/** Форма теста: тема, название, описание, обложка, время, проходной балл, правила показа, статус и переход к вопросам. */
 class TestEditFragment : Fragment() {
     private var _binding: FragmentTestEditBinding? = null
     private val binding get() = checkNotNull(_binding)
 
     private val viewModel: TestEditViewModel by viewModels { TestEditViewModel.Factory }
+
+    /** Регистрируется вместе с фрагментом: результат приходит и после пересоздания экрана. */
+    private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { viewModel.onPhotoResult(it) }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentTestEditBinding.inflate(inflater, container, false)
@@ -50,6 +58,7 @@ class TestEditFragment : Fragment() {
         binding.swShuffleOptions.setOnCheckedChangeListener { _, isChecked -> viewModel.edit { copy(shuffleOptions = isChecked) } }
         binding.swShowCorrect.setOnCheckedChangeListener { _, isChecked -> viewModel.edit { copy(showCorrectAnswers = isChecked) } }
         binding.swPublished.setOnCheckedChangeListener { _, isChecked -> viewModel.setPublished(isChecked) }
+        binding.btnPhoto.setOnClickListener { viewModel.preparePhoto() }
         binding.btnSave.setOnClickListener { viewModel.save() }
         // Без вопросов тест не опубликовать, а добавить их можно только к сохранённому тесту.
         binding.swPublished.isVisible = !viewModel.isNew
@@ -63,6 +72,7 @@ class TestEditFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.state.collect(::render) }
                 launch { viewModel.results.collect(::handleResult) }
+                launch { viewModel.photoEvents.collect(::handlePhotoEvent) }
             }
         }
     }
@@ -81,6 +91,10 @@ class TestEditFragment : Fragment() {
         renderErrors(state.errors)
         binding.tvPublishErrors.isVisible = state.publishErrors.isNotEmpty()
         binding.tvPublishErrors.text = publishErrorsText(state.publishErrors)
+        binding.ivCover.isVisible = state.cover != null
+        binding.ivCover.setImageBitmap(state.cover)
+        binding.btnPhoto.setText(if (state.cover == null) R.string.cover_take else R.string.cover_retake)
+        binding.btnPhoto.isEnabled = !state.isBusy
         binding.btnSave.isEnabled = !state.isBusy
     }
 
@@ -115,11 +129,30 @@ class TestEditFragment : Fragment() {
         return getString(R.string.test_topic_with_language, name, item.languageName ?: getString(R.string.topic_no_language))
     }
 
+    private fun handlePhotoEvent(event: PhotoEvent) {
+        when (event) {
+            is PhotoEvent.Take -> openCamera(event.file)
+            PhotoEvent.Failed -> showMessage(R.string.cover_failed)
+        }
+    }
+
+    private fun openCamera(file: File) {
+        val context = requireContext()
+        try {
+            takePicture.launch(FileProvider.getUriForFile(context, "${context.packageName}.files", file))
+        } catch (e: ActivityNotFoundException) {
+            viewModel.onPhotoResult(isTaken = false)
+            showMessage(R.string.cover_no_camera)
+        }
+    }
+
+    private fun showMessage(@StringRes message: Int) = Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+
     private fun handleResult(result: ChangeResult) {
         when (result) {
             ChangeResult.DONE -> findNavController().popBackStack()
             ChangeResult.INVALID -> scrollToPublishErrors()
-            else -> Snackbar.make(binding.root, result.failureMessage, Snackbar.LENGTH_LONG).show()
+            else -> showMessage(result.failureMessage)
         }
     }
 

@@ -13,6 +13,8 @@ import com.dkorablin.quizapp.core.catalog.TestCatalog
 import com.dkorablin.quizapp.core.scoring.ScoringService
 import com.dkorablin.quizapp.core.time.Clock
 import com.dkorablin.quizapp.data.AssetTestSource
+import com.dkorablin.quizapp.data.CoverStorage
+import com.dkorablin.quizapp.data.FileCoverStorage
 import com.dkorablin.quizapp.data.db.AppDatabase
 import com.dkorablin.quizapp.data.repository.BundledTestsLoader
 import com.dkorablin.quizapp.data.repository.LanguageRepository
@@ -56,6 +58,9 @@ class AppContainer(application: Application) {
     val testManagementRepository: TestManagementRepository by lazy {
         RoomTestManagementRepository(database) { sessionHolder.user.value }
     }
+
+    /** Файлы обложек. Папки приложения определяются при первом обращении. */
+    val coverStorage: CoverStorage by lazy { FileCoverStorage(application.filesDir, application.cacheDir) }
 
     /** Вопросы тестов для преподавателя. */
     val questionRepository: QuestionRepository by lazy { RoomQuestionRepository(database) { sessionHolder.user.value } }
