@@ -1,10 +1,13 @@
 package com.dkorablin.quizapp.data.repository
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dkorablin.quizapp.core.catalog.CatalogEntry
 import com.dkorablin.quizapp.core.catalog.TestCatalog
+import com.dkorablin.quizapp.core.parsing.TestExporter
+import com.dkorablin.quizapp.core.parsing.TestParser
 import com.dkorablin.quizapp.data.AssetTestSource
 import com.dkorablin.quizapp.data.db.AppDatabase
 import kotlinx.coroutines.flow.first
@@ -48,6 +51,15 @@ class BundledTestsLoaderTest {
     }
 
     @Test
+    fun `тесты из базы после экспорта и разбора не меняются`(): Unit = runBlocking {
+        newLoader().ensureLoaded()
+
+        val tests = db.testDao().observeList().first().map { it.test.toQuizTest(db.questionDao().getByTest(it.test.id)) }
+        assertEquals(5, tests.size)
+        assertEquals(tests, tests.map { TestParser().parse(TestExporter().toBytes(it)) })
+    }
+
+    @Test
     fun `удалённый тест не возвращается при следующем запуске`(): Unit = runBlocking {
         newLoader().ensureLoaded()
         val test = checkNotNull(db.testDao().findByExternalId("html-basics"))
@@ -64,6 +76,20 @@ class BundledTestsLoaderTest {
         val jobs = List(3) { launch { loader.ensureLoaded() } }
         jobs.forEach { it.join() }
         assertEquals(5, db.testDao().observeList().first().size)
+    }
+
+    @Test
+    fun `после загрузки тесты записаны в файл базы, а не только в журнал`(): Unit = runBlocking {
+        newLoader().ensureLoaded()
+        // Файл без журнала WAL - худший случай внезапного отключения питания.
+        val copy = context.getDatabasePath(AppDatabase.FILE_NAME).copyTo(context.getDatabasePath("copy.db"), overwrite = true)
+        SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY).use { file ->
+            val count = file.rawQuery("SELECT COUNT(*) FROM Tests", null).use { cursor ->
+                cursor.moveToFirst()
+                cursor.getInt(0)
+            }
+            assertEquals(5, count)
+        }
     }
 
     private fun newLoader(): BundledTestsLoader {

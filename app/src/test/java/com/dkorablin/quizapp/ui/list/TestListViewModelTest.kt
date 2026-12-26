@@ -1,6 +1,7 @@
 package com.dkorablin.quizapp.ui.list
 
 import com.dkorablin.quizapp.SessionHolder
+import com.dkorablin.quizapp.auth.CurrentUser
 import com.dkorablin.quizapp.core.model.QuizOption
 import com.dkorablin.quizapp.core.model.QuizTest
 import com.dkorablin.quizapp.core.model.SingleChoice
@@ -8,6 +9,7 @@ import com.dkorablin.quizapp.core.time.Clock
 import com.dkorablin.quizapp.data.db.dao.TestSummary
 import com.dkorablin.quizapp.data.db.entity.TestEntity
 import com.dkorablin.quizapp.data.db.entity.TestStatus
+import com.dkorablin.quizapp.data.db.entity.UserRole
 import com.dkorablin.quizapp.data.repository.TestRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -129,6 +131,17 @@ class TestListViewModelTest {
         viewModel.startTest(1)
         loaded.complete(quiz)
         assertEquals(1, calls)
+    }
+
+    @Test
+    fun `ведение тестов доступно преподавателю и администратору`() {
+        val viewModel = createViewModel()
+        assertFalse(viewModel.canManageTests)
+        val allowed = UserRole.entries.filter {
+            holder.login(CurrentUser(1, "user", "Пользователь", it))
+            viewModel.canManageTests
+        }
+        assertEquals(setOf(UserRole.TEACHER, UserRole.ADMIN), allowed.toSet())
     }
 
     private fun createViewModel() = TestListViewModel(repository, holder)

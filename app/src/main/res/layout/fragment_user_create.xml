@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Форма нового пользователя. Значения полей хранит ViewModel, поэтому сохранение состояния полей отключено. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:fillViewport="true">
+
+  <androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/screen_padding">
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilUserLogin"
+      style="?attr/textInputOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:hint="@string/login_hint_login"
+      app:helperText="@string/user_login_rules"
+      app:helperTextEnabled="true"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etUserLogin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionNext"
+        android:inputType="textNoSuggestions"
+        android:maxLength="30"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilFullName"
+      style="?attr/textInputOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/user_hint_name"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilUserLogin"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etFullName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionNext"
+        android:inputType="textPersonName|textCapWords"
+        android:maxLength="100"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilRole"
+      style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/user_hint_role"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilFullName"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.MaterialAutoCompleteTextView
+        android:id="@+id/etRole"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="none"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilUserPassword"
+      style="?attr/textInputOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/user_hint_password"
+      app:endIconMode="password_toggle"
+      app:errorIconDrawable="@null"
+      app:helperText="@string/user_password_note"
+      app:helperTextEnabled="true"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilRole"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etUserPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionDone"
+        android:inputType="textPassword"
+        android:maxLength="100"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnSave"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_large"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/action_save"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilUserPassword"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+  </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

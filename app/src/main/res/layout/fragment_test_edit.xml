@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Форма теста. Значения полей хранит ViewModel, поэтому сохранение состояния полей отключено. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:fillViewport="true">
+
+  <androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/screen_padding">
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilTopic"
+      style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:hint="@string/title_topic"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.MaterialAutoCompleteTextView
+        android:id="@+id/etTopic"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="none"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilTitle"
+      style="?attr/textInputOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/name_hint"
+      app:counterEnabled="true"
+      app:counterMaxLength="120"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilTopic"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionNext"
+        android:inputType="textCapSentences"
+        android:maxLength="120"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilDescription"
+      style="?attr/textInputOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/test_hint_description"
+      app:counterEnabled="true"
+      app:counterMaxLength="1000"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilTitle"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textCapSentences|textMultiLine"
+        android:maxLength="1000"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.imageview.ShapeableImageView
+      android:id="@+id/ivCover"
+      android:layout_width="0dp"
+      android:layout_height="@dimen/cover_height"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:contentDescription="@string/cover_description"
+      android:scaleType="centerCrop"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilDescription"
+      app:layout_constraintWidth_max="@dimen/form_max_width"
+      app:shapeAppearance="?attr/shapeAppearanceCornerMedium" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnPhoto"
+      style="?attr/materialButtonOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/cover_take"
+      app:icon="@drawable/ic_camera"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/ivCover"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnPick"
+      style="?attr/materialButtonOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/cover_pick"
+      app:icon="@drawable/ic_image"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/btnPhoto"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnRemoveCover"
+      style="?attr/borderlessButtonStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/cover_remove"
+      android:visibility="gone"
+      app:icon="@drawable/ic_delete"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/btnPick"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilTime"
+      style="?attr/textInputOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/test_hint_time"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/btnRemoveCover"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etTime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionNext"
+        android:inputType="number"
+        android:maxLength="4"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilPassPercent"
+      style="?attr/textInputOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/test_hint_pass_percent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilTime"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etPassPercent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionDone"
+        android:inputType="number"
+        android:maxLength="3"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+      android:id="@+id/swShuffleQuestions"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:saveEnabled="false"
+      android:text="@string/test_shuffle_questions"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilPassPercent"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+      android:id="@+id/swShuffleOptions"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:saveEnabled="false"
+      android:text="@string/test_shuffle_options"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/swShuffleQuestions"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+      android:id="@+id/swShowCorrect"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:saveEnabled="false"
+      android:text="@string/test_show_correct"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/swShuffleOptions"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+      android:id="@+id/swPublished"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:saveEnabled="false"
+      android:text="@string/test_published"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/swShowCorrect"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <TextView
+      android:id="@+id/tvPublishErrors"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_small"
+      android:accessibilityLiveRegion="polite"
+      android:textAppearance="?attr/textAppearanceBodyMedium"
+      android:textColor="?attr/colorError"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/swPublished"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnSave"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_large"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/action_save"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tvPublishErrors"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnQuestions"
+      style="?attr/materialButtonOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/test_questions"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/btnSave"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <TextView
+      android:id="@+id/tvQuestionsNote"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:text="@string/test_questions_note"
+      android:textAppearance="?attr/textAppearanceBodyMedium"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/btnSave"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+  </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

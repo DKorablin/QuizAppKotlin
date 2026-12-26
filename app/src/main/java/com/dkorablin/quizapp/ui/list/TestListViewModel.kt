@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.dkorablin.quizapp.SessionHolder
 import com.dkorablin.quizapp.appContainer
+import com.dkorablin.quizapp.auth.AccessPolicy
 import com.dkorablin.quizapp.data.db.dao.TestSummary
 import com.dkorablin.quizapp.data.repository.TestRepository
 import kotlinx.coroutines.CancellationException
@@ -57,6 +58,9 @@ class TestListViewModel(private val repository: TestRepository, private val sess
 
     /** Одноразовые события. */
     val events: Flow<TestListEvent> = _events.receiveAsFlow()
+
+    /** Показать ли кнопку "Ведение тестов". */
+    val canManageTests: Boolean get() = AccessPolicy.canCreateTests(sessionHolder.user.value)
 
     init {
         load()

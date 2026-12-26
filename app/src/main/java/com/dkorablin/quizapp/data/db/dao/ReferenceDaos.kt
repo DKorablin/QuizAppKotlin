@@ -32,6 +32,10 @@ interface LanguageDao {
     @Query("SELECT * FROM Languages ORDER BY Name")
     fun observeAll(): Flow<List<LanguageEntity>>
 
+    /** Все языки по названию на текущий момент. */
+    @Query("SELECT * FROM Languages ORDER BY Name")
+    suspend fun getAll(): List<LanguageEntity>
+
     /** Язык по идентификатору. */
     @Query("SELECT * FROM Languages WHERE Id = :id")
     suspend fun findById(id: Long): LanguageEntity?
@@ -74,6 +78,10 @@ interface TopicDao {
         """
     )
     fun observeAll(): Flow<List<TopicDetails>>
+
+    /** Все темы на текущий момент. */
+    @Query("SELECT * FROM Topics ORDER BY Id")
+    suspend fun getAll(): List<TopicEntity>
 
     /** Тема по идентификатору. */
     @Query("SELECT * FROM Topics WHERE Id = :id")

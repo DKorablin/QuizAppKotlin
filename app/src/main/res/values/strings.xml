@@ -3,7 +3,18 @@
   <string name="app_name">QuizApp</string>
 
   <!-- Заголовки экранов -->
+  <string name="title_login">Вход</string>
   <string name="title_tests">Тесты</string>
+  <string name="title_managed_tests">Ведение тестов</string>
+  <string name="title_test">Тест</string>
+  <string name="title_questions">Вопросы</string>
+  <string name="title_question">Вопрос</string>
+  <string name="title_languages">Языки</string>
+  <string name="title_language">Язык</string>
+  <string name="title_topics">Темы</string>
+  <string name="title_topic">Тема</string>
+  <string name="title_user">Пользователь</string>
+  <string name="title_user_create">Новый пользователь</string>
   <string name="title_run">Прохождение теста</string>
   <string name="title_result">Результат</string>
   <string name="title_error">Ошибка</string>
@@ -13,12 +24,153 @@
   <string name="drawer_subtitle">Тестирование без интернета</string>
   <string name="drawer_version">Версия %1$s</string>
   <string name="menu_tests">Тесты</string>
-  <string name="menu_history">История (скоро)</string>
-  <string name="menu_help">Справка (скоро)</string>
+  <string name="menu_history">История</string>
+  <string name="menu_references">Справочники</string>
+  <string name="menu_import">Импорт из GitHub</string>
+  <string name="menu_users">Пользователи</string>
+  <string name="menu_help">Справка</string>
+  <string name="menu_logout">Выход</string>
+  <string name="section_in_progress">Раздел в разработке</string>
 
   <!-- Общие -->
   <string name="action_cancel">Отмена</string>
   <string name="action_retry">Повторить</string>
+  <string name="action_save">Сохранить</string>
+  <string name="action_add">Добавить</string>
+  <string name="action_delete">Удалить</string>
+  <string name="navigate_back">Вернуться назад</string>
+  <string name="change_not_found">Запись уже удалена</string>
+  <string name="change_denied">Недостаточно прав</string>
+  <string name="change_failed">Не удалось сохранить изменения. Попробуйте ещё раз</string>
+  <string name="name_hint">Название</string>
+  <string name="name_error_empty">Введите название</string>
+
+  <!-- Вход -->
+  <string name="login_hint_login">Логин</string>
+  <string name="login_hint_password">Пароль</string>
+  <string name="login_submit">Войти</string>
+  <string name="login_error_empty_login">Введите логин</string>
+  <string name="login_error_empty_password">Введите пароль</string>
+  <string name="login_error_wrong">Неверный логин или пароль</string>
+  <string name="login_error_blocked">Учётная запись заблокирована. Обратитесь к администратору</string>
+  <string name="login_error_failed">Не удалось выполнить вход. Попробуйте ещё раз</string>
+
+  <!-- Смена пароля -->
+  <string name="password_title">Смена пароля</string>
+  <string name="password_message">Для продолжения задайте новый пароль</string>
+  <string name="password_hint_new">Новый пароль</string>
+  <string name="password_hint_repeat">Повторите пароль</string>
+  <string name="password_error_short">Минимальная длина пароля: %1$d</string>
+  <string name="password_error_mismatch">Пароли не совпадают</string>
+  <string name="password_error_same">Новый пароль совпадает с текущим</string>
+  <string name="password_error_failed">Не удалось сохранить пароль. Попробуйте ещё раз</string>
+
+  <!-- Справочники -->
+  <string name="reference_load_error">Не удалось загрузить список</string>
+  <string name="reference_delete_description">Удалить: %1$s</string>
+  <string name="languages_description">Языки, к которым относятся темы тестов</string>
+  <string name="languages_empty">Языков пока нет</string>
+  <string name="language_add">Добавить язык</string>
+  <string name="language_delete_title">Удалить язык?</string>
+  <string name="language_deleted">Язык удалён</string>
+  <string name="language_in_use">Язык нельзя удалить: к нему привязаны темы</string>
+  <string name="language_error_duplicate">Такой язык уже есть</string>
+  <string name="topics_description">Темы, по которым сгруппированы тесты</string>
+  <string name="topics_empty">Тем пока нет</string>
+  <string name="topic_add">Добавить тему</string>
+  <string name="topic_no_language">Без языка</string>
+  <string name="topic_details">%1$s · Тестов: %2$d</string>
+  <string name="topic_delete_title">Удалить тему?</string>
+  <string name="topic_deleted">Тема удалена</string>
+  <string name="topic_in_use">Тему нельзя удалить: в ней есть тесты</string>
+  <string name="topic_error_duplicate">Такая тема уже есть</string>
+
+  <!-- Пользователи -->
+  <string name="role_student">Студент</string>
+  <string name="role_teacher">Преподаватель</string>
+  <string name="role_admin">Администратор</string>
+  <string name="user_details">%1$s · %2$s</string>
+  <string name="user_add">Добавить пользователя</string>
+  <string name="user_hint_name">Имя</string>
+  <string name="user_hint_role">Роль</string>
+  <string name="user_hint_password">Начальный пароль</string>
+  <string name="user_login_rules">От 3 до 30 символов: латинские буквы, цифры, точка, дефис, подчёркивание</string>
+  <string name="user_password_note">При первом входе пользователь сменит этот пароль</string>
+  <string name="user_error_login">Допустимы латинские буквы, цифры, точка, дефис и подчёркивание, от 3 до 30 символов</string>
+  <string name="user_error_duplicate">Этот логин уже занят</string>
+  <string name="user_error_name">Введите имя</string>
+  <string name="user_details_blocked">%1$s · %2$s · Заблокирован</string>
+  <string name="user_blocked">Заблокировать вход</string>
+  <string name="user_own_account">Это ваша учётная запись: изменить свою роль или заблокировать себя нельзя</string>
+  <string name="user_password_reset">Сбросить пароль</string>
+  <string name="user_password_reset_message">Задайте временный пароль. При следующем входе пользователь сменит его</string>
+  <string name="user_hint_temporary">Временный пароль</string>
+  <string name="user_password_reset_done">Пароль сброшен</string>
+
+  <!-- Ведение тестов -->
+  <string name="managed_tests_empty">Тестов пока нет</string>
+  <string name="managed_test_details">%1$s · Вопросов: %2$d</string>
+  <string name="status_draft">Черновик</string>
+  <string name="status_published">Опубликован</string>
+  <string name="filter_all_topics">Все темы</string>
+  <string name="test_delete_title">Удалить тест?</string>
+  <string name="test_delete_message">Тест «%1$s» будет удалён вместе с вопросами. Попытки студентов сохранятся, но преподаватель их больше не увидит</string>
+  <string name="test_deleted">Тест удалён</string>
+  <string name="test_add">Добавить тест</string>
+  <string name="test_topic_with_language">%1$s (%2$s)</string>
+  <string name="test_hint_description">Описание</string>
+  <string name="test_hint_time">Время, мин</string>
+  <string name="test_hint_pass_percent">Проходной балл, %</string>
+  <string name="test_shuffle_questions">Перемешивать вопросы</string>
+  <string name="test_shuffle_options">Перемешивать варианты ответа</string>
+  <string name="test_show_correct">Показывать правильные ответы после теста</string>
+  <string name="cover_description">Обложка теста</string>
+  <string name="cover_take">Снять обложку</string>
+  <string name="cover_retake">Переснять обложку</string>
+  <string name="cover_pick">Выбрать изображение</string>
+  <string name="cover_remove">Убрать обложку</string>
+  <string name="cover_no_picker">На устройстве нет приложения для выбора файлов</string>
+  <string name="cover_no_camera">На устройстве нет приложения камеры</string>
+  <string name="cover_failed">Не удалось получить изображение. Выберите другое или попробуйте ещё раз</string>
+  <string name="test_published">Опубликован (виден студентам)</string>
+  <string name="test_publish_errors">Тест нельзя опубликовать, исправьте и сохраните снова:</string>
+  <string name="test_publish_more_errors">Ещё ошибок: %1$d</string>
+  <string name="test_publish_question_count">Недопустимое число вопросов, нужно %1$s</string>
+  <string name="test_error_topic">Выберите тему</string>
+  <string name="test_error_range">Введите число от %1$d до %2$d</string>
+
+  <string name="test_questions">Вопросы теста</string>
+  <string name="test_questions_note">Вопросы можно добавить после сохранения теста</string>
+
+  <!-- Вопросы теста -->
+  <string name="questions_empty">Вопросов пока нет</string>
+  <string name="question_details">%1$s · Вариантов: %2$d</string>
+  <string name="question_details_text">%1$s · Допустимых ответов: %2$d</string>
+  <string name="question_add">Добавить вопрос</string>
+  <string name="question_delete_title">Удалить вопрос?</string>
+  <string name="question_deleted">Вопрос удалён</string>
+  <string name="question_in_use">Нельзя удалить единственный вопрос опубликованного теста</string>
+  <string name="question_type_radio">Один ответ</string>
+  <string name="question_type_check">Несколько ответов</string>
+  <string name="question_type_text">Свободный ввод</string>
+  <string name="question_hint_type">Тип вопроса</string>
+  <string name="question_hint_text">Текст вопроса</string>
+  <string name="question_hint_explanation">Пояснение к ответу</string>
+  <string name="question_hint_placeholder">Подсказка в поле ответа</string>
+  <string name="question_case_sensitive">Учитывать регистр букв</string>
+  <string name="question_error_text">Введите текст вопроса</string>
+  <string name="question_error_one_correct">Отметьте ровно один правильный вариант</string>
+  <string name="question_error_few_correct">Отметьте не менее двух правильных вариантов</string>
+  <string name="question_error_no_accepted">Добавьте хотя бы один допустимый ответ</string>
+  <string name="options_title">Варианты ответа</string>
+  <string name="option_add">Добавить вариант ответа</string>
+  <string name="option_edit">Вариант ответа</string>
+  <string name="option_hint">Текст ответа</string>
+  <string name="option_correct">Правильный</string>
+  <string name="option_error_empty">Введите текст ответа</string>
+  <string name="accepted_title">Допустимые ответы</string>
+  <string name="accepted_add">Добавить допустимый ответ</string>
+  <string name="accepted_edit">Допустимый ответ</string>
 
   <!-- Список тестов -->
   <string name="list_empty">Нет доступных тестов</string>

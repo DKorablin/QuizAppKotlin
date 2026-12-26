@@ -6,6 +6,13 @@
   <dimen name="spacing_small">4dp</dimen>
   <dimen name="spacing_medium">8dp</dimen>
   <dimen name="spacing_large">16dp</dimen>
+  <!-- Место под кнопкой добавления, чтобы она не закрывала последнюю строку списка. -->
+  <dimen name="fab_space">88dp</dimen>
+  <!-- Отступ содержимого диалога, как у заголовка Material. -->
+  <dimen name="dialog_padding">24dp</dimen>
+  <!-- Ширина полей формы на планшете и в альбомной ориентации. -->
+  <dimen name="form_max_width">480dp</dimen>
+  <dimen name="cover_height">180dp</dimen>
   <dimen name="card_corner_radius">12dp</dimen>
   <dimen name="number_corner_radius">8dp</dimen>
   <dimen name="number_stroke_width">1dp</dimen>

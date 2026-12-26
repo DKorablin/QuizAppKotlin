@@ -2,13 +2,31 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:app="http://schemas.android.com/apk/res-auto"
   android:id="@+id/nav_graph"
-  app:startDestination="@id/testsFragment">
+  app:startDestination="@id/loginFragment">
 
   <!-- Общий переход на экран ошибки: из любого экрана, возврат ведёт к списку тестов. -->
   <action
     android:id="@+id/action_global_error"
     app:destination="@id/errorFragment"
     app:popUpTo="@id/testsFragment" />
+
+  <!-- Выход пользователя: стек очищается, вернуться к прежним экранам нельзя. -->
+  <action
+    android:id="@+id/action_global_login"
+    app:destination="@id/loginFragment"
+    app:popUpTo="@id/nav_graph"
+    app:popUpToInclusive="true" />
+
+  <fragment
+    android:id="@+id/loginFragment"
+    android:name="com.dkorablin.quizapp.ui.login.LoginFragment"
+    android:label="@string/title_login">
+    <action
+      android:id="@+id/action_login_to_tests"
+      app:destination="@id/testsFragment"
+      app:popUpTo="@id/loginFragment"
+      app:popUpToInclusive="true" />
+  </fragment>
 
   <fragment
     android:id="@+id/testsFragment"
@@ -17,6 +35,57 @@
     <action
       android:id="@+id/action_tests_to_run"
       app:destination="@id/runFragment" />
+    <action
+      android:id="@+id/action_tests_to_managed"
+      app:destination="@id/managedTestsFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/managedTestsFragment"
+    android:name="com.dkorablin.quizapp.ui.manage.ManagedTestsFragment"
+    android:label="@string/title_managed_tests">
+    <action
+      android:id="@+id/action_managed_to_edit"
+      app:destination="@id/testEditFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/testEditFragment"
+    android:name="com.dkorablin.quizapp.ui.manage.TestEditFragment"
+    android:label="@string/title_test">
+    <argument
+      android:name="testId"
+      android:defaultValue="0L"
+      app:argType="long" />
+    <action
+      android:id="@+id/action_test_to_questions"
+      app:destination="@id/questionsFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/questionsFragment"
+    android:name="com.dkorablin.quizapp.ui.manage.QuestionsFragment"
+    android:label="@string/title_questions">
+    <argument
+      android:name="testId"
+      app:argType="long" />
+    <action
+      android:id="@+id/action_questions_to_edit"
+      app:destination="@id/questionEditFragment" />
+  </fragment>
+
+  <!-- Форма вопроса: questionId равен 0, если вопрос новый. -->
+  <fragment
+    android:id="@+id/questionEditFragment"
+    android:name="com.dkorablin.quizapp.ui.manage.QuestionEditFragment"
+    android:label="@string/title_question">
+    <argument
+      android:name="testId"
+      app:argType="long" />
+    <argument
+      android:name="questionId"
+      android:defaultValue="0L"
+      app:argType="long" />
   </fragment>
 
   <fragment
@@ -51,4 +120,98 @@
       android:defaultValue=""
       app:argType="string" />
   </fragment>
+
+  <!-- Разделы бокового меню. Пустой StubFragment заменяется настоящим экраном на своём этапе. -->
+  <fragment
+    android:id="@+id/historyFragment"
+    android:name="com.dkorablin.quizapp.ui.common.StubFragment"
+    android:label="@string/menu_history" />
+
+  <fragment
+    android:id="@+id/referencesFragment"
+    android:name="com.dkorablin.quizapp.ui.references.ReferencesFragment"
+    android:label="@string/menu_references">
+    <action
+      android:id="@+id/action_references_to_languages"
+      app:destination="@id/languagesFragment" />
+    <action
+      android:id="@+id/action_references_to_topics"
+      app:destination="@id/topicsFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/languagesFragment"
+    android:name="com.dkorablin.quizapp.ui.references.LanguagesFragment"
+    android:label="@string/title_languages">
+    <action
+      android:id="@+id/action_languages_to_edit"
+      app:destination="@id/languageEditFragment" />
+  </fragment>
+
+  <!-- Форма языка: languageId равен 0, если язык новый. -->
+  <fragment
+    android:id="@+id/languageEditFragment"
+    android:name="com.dkorablin.quizapp.ui.references.LanguageEditFragment"
+    android:label="@string/title_language">
+    <argument
+      android:name="languageId"
+      android:defaultValue="0L"
+      app:argType="long" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/topicsFragment"
+    android:name="com.dkorablin.quizapp.ui.references.TopicsFragment"
+    android:label="@string/title_topics">
+    <action
+      android:id="@+id/action_topics_to_edit"
+      app:destination="@id/topicEditFragment" />
+  </fragment>
+
+  <!-- Форма темы: topicId равен 0, если тема новая. -->
+  <fragment
+    android:id="@+id/topicEditFragment"
+    android:name="com.dkorablin.quizapp.ui.references.TopicEditFragment"
+    android:label="@string/title_topic">
+    <argument
+      android:name="topicId"
+      android:defaultValue="0L"
+      app:argType="long" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/importFragment"
+    android:name="com.dkorablin.quizapp.ui.common.StubFragment"
+    android:label="@string/menu_import" />
+
+  <fragment
+    android:id="@+id/usersFragment"
+    android:name="com.dkorablin.quizapp.ui.users.UsersFragment"
+    android:label="@string/menu_users">
+    <action
+      android:id="@+id/action_users_to_create"
+      app:destination="@id/userCreateFragment" />
+    <action
+      android:id="@+id/action_users_to_edit"
+      app:destination="@id/userEditFragment" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/userEditFragment"
+    android:name="com.dkorablin.quizapp.ui.users.UserEditFragment"
+    android:label="@string/title_user">
+    <argument
+      android:name="userId"
+      app:argType="long" />
+  </fragment>
+
+  <fragment
+    android:id="@+id/userCreateFragment"
+    android:name="com.dkorablin.quizapp.ui.users.UserCreateFragment"
+    android:label="@string/title_user_create" />
+
+  <fragment
+    android:id="@+id/helpFragment"
+    android:name="com.dkorablin.quizapp.ui.common.StubFragment"
+    android:label="@string/menu_help" />
 </navigation>
