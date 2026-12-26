@@ -39,6 +39,7 @@ class TestEditFragment : Fragment() {
 
     /** Регистрируется вместе с фрагментом: результат приходит и после пересоздания экрана. */
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { viewModel.onPhotoResult(it) }
+    private val pickImage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { viewModel.onImagePicked(it) }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentTestEditBinding.inflate(inflater, container, false)
@@ -59,6 +60,8 @@ class TestEditFragment : Fragment() {
         binding.swShowCorrect.setOnCheckedChangeListener { _, isChecked -> viewModel.edit { copy(showCorrectAnswers = isChecked) } }
         binding.swPublished.setOnCheckedChangeListener { _, isChecked -> viewModel.setPublished(isChecked) }
         binding.btnPhoto.setOnClickListener { viewModel.preparePhoto() }
+        binding.btnPick.setOnClickListener { openPicker() }
+        binding.btnRemoveCover.setOnClickListener { viewModel.removeCover() }
         binding.btnSave.setOnClickListener { viewModel.save() }
         // Без вопросов тест не опубликовать, а добавить их можно только к сохранённому тесту.
         binding.swPublished.isVisible = !viewModel.isNew
@@ -95,6 +98,10 @@ class TestEditFragment : Fragment() {
         binding.ivCover.setImageBitmap(state.cover)
         binding.btnPhoto.setText(if (state.cover == null) R.string.cover_take else R.string.cover_retake)
         binding.btnPhoto.isEnabled = !state.isBusy
+        binding.btnPick.isEnabled = !state.isBusy
+        // Если файл обложки пропал, изображения нет, но ссылку на него тоже можно убрать.
+        binding.btnRemoveCover.isVisible = form.photo != null || form.coverPath != null
+        binding.btnRemoveCover.isEnabled = !state.isBusy
         binding.btnSave.isEnabled = !state.isBusy
     }
 
@@ -144,6 +151,12 @@ class TestEditFragment : Fragment() {
             viewModel.onPhotoResult(isTaken = false)
             showMessage(R.string.cover_no_camera)
         }
+    }
+
+    private fun openPicker() = try {
+        pickImage.launch(arrayOf("image/*"))
+    } catch (e: ActivityNotFoundException) {
+        showMessage(R.string.cover_no_picker)
     }
 
     private fun showMessage(@StringRes message: Int) = Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()

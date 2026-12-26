@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
@@ -17,6 +18,7 @@ import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.contrib.RecyclerViewActions
 import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
+import androidx.test.espresso.matcher.ViewMatchers.hasSibling
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -26,17 +28,20 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.dkorablin.quizapp.data.db.entity.TestStatus
 import com.dkorablin.quizapp.ui.MainActivity
 import java.io.File
+import java.io.OutputStream
 import kotlinx.coroutines.runBlocking
 import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.CoreMatchers.not
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Съёмка обложки. Вместо приложения камеры отвечает [FakeCamera], файл передаётся через настоящий FileProvider. */
+/** Съёмка и выбор обложки. Вместо камеры и выбора файлов отвечает [FakeCamera], файл передаётся через настоящий FileProvider. */
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = 26)
 class TestCoverTest {
@@ -96,6 +101,41 @@ class TestCoverTest {
         waitForCover()
     }
 
+    @Test
+    fun pickedImageIsShownToStudentAndCanBeRemoved() {
+        onView(withId(R.id.btnPick)).perform(scrollTo(), click())
+        waitForCover()
+        onView(withId(R.id.swPublished)).perform(scrollTo(), click())
+        runBlocking { copyQuestions() }
+        onView(withId(R.id.btnSave)).perform(scrollTo(), click())
+        waitFor(withId(R.id.rvItems))
+        val cover = File(application.filesDir, checkNotNull(runBlocking { tests.findById(testId) }?.coverPath))
+        assertTrue(cover.exists())
+
+        pressBack()
+        waitFor(withId(R.id.rvTests))
+        onView(withId(R.id.rvTests)).perform(RecyclerViewActions.scrollTo<ViewHolder>(hasDescendant(withText(TITLE))))
+        waitFor(allOf(withId(R.id.ivCover), hasSibling(withText(TITLE))))
+
+        openForm()
+        waitForCover()
+        onView(withId(R.id.btnRemoveCover)).perform(scrollTo(), click())
+        onView(withId(R.id.ivCover)).check(matches(not(isDisplayed())))
+        onView(withId(R.id.btnSave)).perform(scrollTo(), click())
+        waitFor(withId(R.id.rvItems))
+        assertNull(runBlocking { tests.findById(testId) }?.coverPath)
+        assertFalse(cover.exists())
+    }
+
+    /** Без вопросов тест не публикуется, поэтому в него добавляется один вопрос. */
+    private suspend fun copyQuestions() {
+        val database = application.container.database
+        val sample = database.questionDao().getByTest(checkNotNull(tests.findByExternalId("html-basics")).id).first()
+        val id = database.questionDao().insert(sample.question.copy(id = 0, testId = testId, position = 1))
+        database.optionDao().insertAll(sample.options.map { it.copy(id = 0, questionId = id) })
+        database.acceptedAnswerDao().insertAll(sample.acceptedAnswers.map { it.copy(id = 0, questionId = id) })
+    }
+
     private fun openForm(fromList: Boolean = true) {
         if (fromList) onView(withId(R.id.btnManage)).perform(click())
         waitFor(withText(HTML_TEST))
@@ -122,21 +162,28 @@ class TestCoverTest {
         onView(withId(R.id.ivCover)).perform(scrollTo()).check(matches(isDisplayed()))
     }
 
-    /** Отвечает на запрос съёмки: записывает снимок по переданному адресу или сообщает об отказе. */
+    /** Отвечает на выбор файла готовым изображением, на запрос съёмки: записывает снимок по переданному адресу или сообщает об отказе. */
     private inner class FakeCamera : Instrumentation.ActivityMonitor() {
         val photos: MutableList<Uri> = java.util.concurrent.CopyOnWriteArrayList()
         var isCancelled = false
 
         @Suppress("DEPRECATION") // вариант getParcelableExtra с классом появился только в API 33
         override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
+            if (intent.action == Intent.ACTION_OPEN_DOCUMENT) {
+                return Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.fromFile(newImage())))
+            }
             if (intent.action != MediaStore.ACTION_IMAGE_CAPTURE) return null
             val uri = checkNotNull(intent.getParcelableExtra<Uri>(MediaStore.EXTRA_OUTPUT))
             photos += uri
             if (isCancelled) return Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null)
-            checkNotNull(application.contentResolver.openOutputStream(uri)).use {
-                Bitmap.createBitmap(640, 480, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 80, it)
-            }
+            checkNotNull(application.contentResolver.openOutputStream(uri)).use(::writeImage)
             return Instrumentation.ActivityResult(Activity.RESULT_OK, null)
+        }
+
+        private fun newImage() = File(application.cacheDir, "picked.jpg").apply { outputStream().use(::writeImage) }
+
+        private fun writeImage(output: OutputStream) {
+            Bitmap.createBitmap(640, 480, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 80, output)
         }
     }
 

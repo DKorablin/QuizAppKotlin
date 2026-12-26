@@ -108,6 +108,35 @@
       app:layout_constraintTop_toBottomOf="@id/ivCover"
       app:layout_constraintWidth_max="@dimen/form_max_width" />
 
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnPick"
+      style="?attr/materialButtonOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/cover_pick"
+      app:icon="@drawable/ic_image"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/btnPhoto"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnRemoveCover"
+      style="?attr/borderlessButtonStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/cover_remove"
+      android:visibility="gone"
+      app:icon="@drawable/ic_delete"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/btnPick"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
     <com.google.android.material.textfield.TextInputLayout
       android:id="@+id/tilTime"
       style="?attr/textInputOutlinedStyle"
@@ -117,7 +146,7 @@
       android:hint="@string/test_hint_time"
       app:layout_constraintEnd_toEndOf="parent"
       app:layout_constraintStart_toStartOf="parent"
-      app:layout_constraintTop_toBottomOf="@id/btnPhoto"
+      app:layout_constraintTop_toBottomOf="@id/btnRemoveCover"
       app:layout_constraintWidth_max="@dimen/form_max_width">
 
       <com.google.android.material.textfield.TextInputEditText

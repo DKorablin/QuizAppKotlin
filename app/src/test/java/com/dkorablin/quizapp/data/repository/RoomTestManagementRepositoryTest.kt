@@ -3,6 +3,7 @@ package com.dkorablin.quizapp.data.repository
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dkorablin.quizapp.auth.CurrentUser
 import com.dkorablin.quizapp.core.parsing.ErrorKind
+import com.dkorablin.quizapp.data.FakeCovers
 import com.dkorablin.quizapp.data.db.DatabaseRule
 import com.dkorablin.quizapp.data.db.entity.TestEntity
 import com.dkorablin.quizapp.data.db.entity.TestStatus
@@ -24,7 +25,8 @@ class RoomTestManagementRepositoryTest {
     val rule = DatabaseRule()
 
     private var user: CurrentUser? = null
-    private val repository by lazy { RoomTestManagementRepository(rule.db, now = { NOW }) { user } }
+    private val covers = FakeCovers()
+    private val repository by lazy { RoomTestManagementRepository(rule.db, covers, now = { NOW }) { user } }
     private var ownId = 0L
     private var foreignId = 0L
     private lateinit var settings: TestSettings
@@ -166,6 +168,31 @@ class RoomTestManagementRepositoryTest {
         assertEquals(TestSaveResult(ChangeResult.DENIED), repository.save(foreignId, settings.copy(status = TestStatus.PUBLISHED)))
     }
 
+    @Test
+    fun `прежний файл обложки удаляется при замене и вместе с тестом`(): Unit = runBlocking {
+        covers.stored += listOf(OLD_COVER, NEW_COVER)
+        val old = settings.copy(coverPath = OLD_COVER)
+        repeat(2) { repository.save(ownId, old) }
+        assertEquals(listOf(OLD_COVER, NEW_COVER), covers.stored)
+
+        // Отказ в публикации не трогает файл.
+        rule.db.questionDao().deleteById(rule.db.questionDao().getByTest(ownId).single().question.id)
+        assertEquals(ChangeResult.INVALID, repository.save(ownId, settings.copy(NEW_COVER, TestStatus.PUBLISHED)).result)
+        assertEquals(listOf(OLD_COVER, NEW_COVER), covers.stored)
+
+        assertEquals(ChangeResult.DONE, repository.save(ownId, settings.copy(NEW_COVER, TestStatus.DRAFT)).result)
+        assertEquals(listOf(NEW_COVER), covers.stored)
+        val author = user
+        user = CurrentUser(999, "other", "Другой", UserRole.TEACHER)
+        assertEquals(ChangeResult.DENIED, repository.delete(ownId))
+        assertEquals(listOf(NEW_COVER), covers.stored)
+        user = author
+        assertEquals(ChangeResult.DONE, repository.delete(ownId))
+        assertEquals(emptyList<String>(), covers.stored)
+    }
+
+    private fun TestSettings.copy(cover: String, status: TestStatus) = copy(coverPath = cover, status = status)
+
     private suspend fun publishedIds() = rule.db.testDao().observeList(TestStatus.PUBLISHED).first().map { it.test.id }.toSet()
 
     private fun TestEntity.settings() = TestSettings(
@@ -185,6 +212,8 @@ class RoomTestManagementRepositoryTest {
 
     private companion object {
         const val NOW = 1_000L
+        const val OLD_COVER = "covers/old.jpg"
+        const val NEW_COVER = "covers/new.jpg"
         val ADMIN = CurrentUser(100, "admin", "Администратор", UserRole.ADMIN)
     }
 }

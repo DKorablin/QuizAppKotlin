@@ -1,6 +1,7 @@
 package com.dkorablin.quizapp.ui.manage
 
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -110,12 +111,12 @@ data class TestEditState(
     val errors: Set<TestFormError> get() = if (showErrors) form.findErrors() else emptySet()
 }
 
-/** Событие съёмки обложки. */
+/** Событие съёмки или выбора обложки. */
 sealed interface PhotoEvent {
     /** Файл готов, нужно открыть камеру. */
     data class Take(val file: File) : PhotoEvent
 
-    /** Снимок получить не удалось, нужно показать сообщение. */
+    /** Изображение получить не удалось, нужно показать сообщение. */
     data object Failed : PhotoEvent
 }
 
@@ -149,7 +150,7 @@ class TestEditViewModel(
     /** Итоги: сохранено (форму нужно закрыть) или отказ с сообщением. */
     val results: Flow<ChangeResult> = _results.receiveAsFlow()
 
-    /** События съёмки обложки. */
+    /** События съёмки и выбора обложки. */
     val photoEvents: Flow<PhotoEvent> = _photoEvents.receiveAsFlow()
 
     private val loading: Job = load()
@@ -181,15 +182,31 @@ class TestEditViewModel(
     /** Камера закрыта. При отказе от съёмки ([isTaken] равно `false`) остаётся прежняя обложка. */
     fun onPhotoResult(isTaken: Boolean) {
         val file = saved.remove<File>(KEY_PENDING_PHOTO)
-        if (!isTaken || file == null) return
+        if (isTaken && file != null) usePhoto { file }
+    }
+
+    /** Преподаватель выбрал изображение [uri]; `null`, если отказался от выбора. */
+    fun onImagePicked(uri: Uri?) {
+        if (uri != null) usePhoto { covers.copy(uri, keep = _state.value.form.photo) }
+    }
+
+    /** Убирает обложку. Файл удаляется при сохранении теста. */
+    fun removeCover() = change { it.copy(form = it.form.copy(photo = null, coverPath = null), cover = null) }
+
+    /** Показывает в форме файл, который возвращает [source]. Сохранить форму в это время нельзя. */
+    private fun usePhoto(source: suspend () -> File?) {
         viewModelScope.launch {
             // После пересоздания экрана результат приходит раньше, чем прочитан тест.
             loading.join()
-            val cover = covers.load(file, COVER_SIZE)
+            if (!isLoaded) return@launch
+            _state.update { it.copy(isBusy = true) }
+            val file = source()
+            val cover = file?.let { covers.load(it, COVER_SIZE) }
             if (cover == null) {
+                _state.update { it.copy(isBusy = false) }
                 _photoEvents.send(PhotoEvent.Failed)
             } else {
-                change { it.copy(form = it.form.copy(photo = file), cover = cover) }
+                change { it.copy(form = it.form.copy(photo = file), cover = cover, isBusy = false) }
             }
         }
     }

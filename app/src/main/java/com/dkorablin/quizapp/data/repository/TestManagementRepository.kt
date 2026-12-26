@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.dkorablin.quizapp.auth.AccessPolicy
 import com.dkorablin.quizapp.auth.CurrentUser
 import com.dkorablin.quizapp.core.parsing.TestFormatError
+import com.dkorablin.quizapp.data.CoverStorage
 import com.dkorablin.quizapp.data.db.AppDatabase
 import com.dkorablin.quizapp.data.db.dao.TestSummary
 import com.dkorablin.quizapp.data.db.entity.TestEntity
@@ -61,11 +62,13 @@ interface TestManagementRepository {
 /**
  * Ведение тестов в базе данных. Права проверяются до изменения данных.
  *
+ * @param covers файлы обложек: прежний файл удаляется, когда он больше не нужен.
  * @param currentUser возвращает пользователя, который работает с приложением.
  * @param now возвращает текущее время в миллисекундах.
  */
 class RoomTestManagementRepository(
     private val db: AppDatabase,
+    private val covers: CoverStorage,
     private val now: () -> Long = System::currentTimeMillis,
     private val currentUser: () -> CurrentUser?
 ) : TestManagementRepository {
@@ -82,9 +85,11 @@ class RoomTestManagementRepository(
     override suspend fun save(id: Long, settings: TestSettings): TestSaveResult {
         val user = currentUser()
         if (user == null || !AccessPolicy.canCreateTests(user)) return TestSaveResult(ChangeResult.DENIED)
+        var oldCover: String? = null
         // Проверка и запись идут в одной транзакции, чтобы вопросы между ними не изменились.
-        return db.withTransaction {
+        val saved = db.withTransaction {
             val old = if (id == 0L) null else db.testDao().findById(id)
+            oldCover = old?.coverPath
             when {
                 id == 0L -> write(newTest(user.id, settings))
                 old == null -> TestSaveResult(ChangeResult.NOT_FOUND)
@@ -92,6 +97,13 @@ class RoomTestManagementRepository(
                 else -> write(old.with(settings))
             }
         }
+        if (saved.result == ChangeResult.DONE && oldCover != settings.coverPath) deleteCover(oldCover)
+        return saved
+    }
+
+    /** Файл удаляется только после завершения транзакции: если она отменится, тест останется с обложкой. */
+    private suspend fun deleteCover(path: String?) {
+        if (path != null) covers.delete(path)
     }
 
     private suspend fun write(test: TestEntity): TestSaveResult {
@@ -142,13 +154,17 @@ class RoomTestManagementRepository(
 
     override suspend fun delete(id: Long): ChangeResult {
         if (!AccessPolicy.canCreateTests(currentUser())) return ChangeResult.DENIED
-        return db.withTransaction {
+        var cover: String? = null
+        val result = db.withTransaction {
             val test = db.testDao().findById(id)
+            cover = test?.coverPath
             when {
                 test == null -> ChangeResult.NOT_FOUND
                 !AccessPolicy.canEditTest(currentUser(), test.authorId) -> ChangeResult.DENIED
                 else -> ChangeResult.DONE.also { db.testDao().deleteById(id) }
             }
         }
+        if (result == ChangeResult.DONE) deleteCover(cover)
+        return result
     }
 }

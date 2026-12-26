@@ -127,8 +127,11 @@
   <string name="cover_description">Обложка теста</string>
   <string name="cover_take">Снять обложку</string>
   <string name="cover_retake">Переснять обложку</string>
+  <string name="cover_pick">Выбрать изображение</string>
+  <string name="cover_remove">Убрать обложку</string>
+  <string name="cover_no_picker">На устройстве нет приложения для выбора файлов</string>
   <string name="cover_no_camera">На устройстве нет приложения камеры</string>
-  <string name="cover_failed">Не удалось получить снимок. Попробуйте ещё раз</string>
+  <string name="cover_failed">Не удалось получить изображение. Выберите другое или попробуйте ещё раз</string>
   <string name="test_published">Опубликован (виден студентам)</string>
   <string name="test_publish_errors">Тест нельзя опубликовать, исправьте и сохраните снова:</string>
   <string name="test_publish_more_errors">Ещё ошибок: %1$d</string>

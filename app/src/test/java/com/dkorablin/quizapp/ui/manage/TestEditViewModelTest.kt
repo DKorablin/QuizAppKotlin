@@ -1,11 +1,11 @@
 package com.dkorablin.quizapp.ui.manage
 
-import android.graphics.Bitmap
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dkorablin.quizapp.core.parsing.ErrorKind
 import com.dkorablin.quizapp.core.parsing.TestFormatError
-import com.dkorablin.quizapp.data.CoverStorage
+import com.dkorablin.quizapp.data.FakeCovers
 import com.dkorablin.quizapp.data.db.dao.TestSummary
 import com.dkorablin.quizapp.data.db.dao.TopicDetails
 import com.dkorablin.quizapp.data.db.entity.TestEntity
@@ -77,30 +77,6 @@ class TestEditViewModelTest {
         override suspend fun save(topic: TopicEntity): ChangeResult = ChangeResult.DONE
 
         override suspend fun delete(id: Long): ChangeResult = ChangeResult.DONE
-    }
-
-    /** Обложки в памяти: [images] содержит файлы, которые читаются как изображение. */
-    private class FakeCovers : CoverStorage {
-        val images = mutableSetOf<File>()
-        val stored = mutableListOf<String>()
-        val kept = mutableListOf<File?>()
-        var fails = false
-
-        override suspend fun newPhoto(keep: File?): File? {
-            kept += keep
-            return File("photo-${kept.size}").takeUnless { fails }
-        }
-
-        override suspend fun store(photo: File): String? = if (fails) null else "covers/${photo.name}".also { stored += it }
-
-        override suspend fun delete(path: String) {
-            stored -= path
-        }
-
-        override fun find(path: String): File = File(path)
-
-        override suspend fun load(file: File, maxSize: Int): Bitmap? =
-            if (file in images) Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888) else null
     }
 
     @Before
@@ -313,6 +289,38 @@ class TestEditViewModelTest {
         assertNotNull(viewModel.state.value.cover)
         viewModel.save()
         assertEquals("covers/old.jpg", tests.saved.single().second.coverPath)
+    }
+
+    @Test
+    fun `выбранное изображение заменяет снимок, отказ от выбора ничего не меняет`() = runTest(dispatcher) {
+        val viewModel = open(TEST.id)
+        val photo = takePhoto(viewModel)
+        viewModel.onImagePicked(null)
+        assertEquals(photo, viewModel.state.value.form.photo)
+
+        covers.images += File("photo-2")
+        viewModel.onImagePicked(Uri.EMPTY)
+        assertEquals(File("photo-2"), viewModel.state.value.form.photo)
+        assertEquals(photo, covers.kept.last())
+
+        // Третий файл не изображение: остаётся прежняя обложка, форма доступна.
+        viewModel.onImagePicked(Uri.EMPTY)
+        assertEquals(PhotoEvent.Failed, viewModel.photoEvents.first())
+        assertEquals(File("photo-2"), viewModel.state.value.form.photo)
+        assertFalse(viewModel.state.value.isBusy)
+    }
+
+    @Test
+    fun `убранная обложка не сохраняется`() = runTest(dispatcher) {
+        covers.images += File("covers/old.jpg")
+        tests.test = TEST.copy(coverPath = "covers/old.jpg")
+        val viewModel = open(TEST.id)
+        takePhoto(viewModel)
+        viewModel.removeCover()
+        assertNull(viewModel.state.value.cover)
+        viewModel.save()
+        assertNull(tests.saved.single().second.coverPath)
+        assertTrue(covers.stored.isEmpty())
     }
 
     private suspend fun takePhoto(viewModel: TestEditViewModel): File {

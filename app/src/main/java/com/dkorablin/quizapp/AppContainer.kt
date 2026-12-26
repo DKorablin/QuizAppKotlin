@@ -56,11 +56,11 @@ class AppContainer(application: Application) {
 
     /** Ведение тестов преподавателем. */
     val testManagementRepository: TestManagementRepository by lazy {
-        RoomTestManagementRepository(database) { sessionHolder.user.value }
+        RoomTestManagementRepository(database, coverStorage) { sessionHolder.user.value }
     }
 
     /** Файлы обложек. Папки приложения определяются при первом обращении. */
-    val coverStorage: CoverStorage by lazy { FileCoverStorage(application.filesDir, application.cacheDir) }
+    val coverStorage: CoverStorage by lazy { FileCoverStorage(application.filesDir, application.cacheDir, application.contentResolver) }
 
     /** Вопросы тестов для преподавателя. */
     val questionRepository: QuestionRepository by lazy { RoomQuestionRepository(database) { sessionHolder.user.value } }
