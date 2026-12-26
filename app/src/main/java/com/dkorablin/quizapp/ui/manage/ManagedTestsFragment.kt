@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.StringRes
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -23,7 +24,7 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /**
- * Экран "Ведение тестов": тесты со статусами, фильтр по теме, переход к форме и удаление.
+ * Экран "Ведение тестов": тесты со статусами, фильтр по теме, переход к форме и импорту, удаление.
  * Преподаватель видит свои тесты, администратор все.
  */
 class ManagedTestsFragment : Fragment() {
@@ -46,11 +47,16 @@ class ManagedTestsFragment : Fragment() {
         binding.rvItems.layoutManager = LinearLayoutManager(requireContext())
         binding.rvItems.adapter = adapter
         binding.btnAdd.setOnClickListener { openForm(id = 0) }
+        binding.btnImport.setOnClickListener { findNavController().navigate(R.id.action_managed_to_import) }
         binding.btnRetry.setOnClickListener { viewModel.load() }
         // Первая строка списка - "Все темы".
         binding.etTopic.setOnItemClickListener { _, _, position, _ -> viewModel.setTopic(shownTopics?.getOrNull(position - 1)?.id) }
         childFragmentManager.setFragmentResultListener(REQUEST_DELETE, viewLifecycleOwner) { _, result ->
             viewModel.delete(result.getLong(KEY_ID))
+        }
+        parentFragmentManager.setFragmentResultListener(TestImportFragment.REQUEST_IMPORTED, viewLifecycleOwner) { _, result ->
+            val isNew = result.getBoolean(TestImportFragment.KEY_IS_NEW)
+            showMessage(if (isNew) R.string.import_done_new else R.string.import_done_replaced)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -95,9 +101,10 @@ class ManagedTestsFragment : Fragment() {
     }
 
     private fun showResult(result: ChangeResult) {
-        val message = if (result == ChangeResult.DONE) R.string.test_deleted else result.failureMessage
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+        showMessage(if (result == ChangeResult.DONE) R.string.test_deleted else result.failureMessage)
     }
+
+    private fun showMessage(@StringRes message: Int) = Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
 
     override fun onDestroyView() {
         binding.rvItems.adapter = null

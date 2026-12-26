@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ведение тестов: фильтр по теме и список. -->
+<!-- Ведение тестов: импорт, фильтр по теме и список. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:app="http://schemas.android.com/apk/res-auto"
   xmlns:tools="http://schemas.android.com/tools"
@@ -27,6 +27,16 @@
       android:minHeight="@dimen/touch_target_min"
       android:saveEnabled="false" />
   </com.google.android.material.textfield.TextInputLayout>
+
+  <com.google.android.material.button.MaterialButton
+    android:id="@+id/btnImport"
+    style="?attr/materialButtonOutlinedStyle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/screen_padding"
+    android:minHeight="@dimen/touch_target_min"
+    android:text="@string/title_test_import"
+    app:icon="@drawable/ic_file" />
 
   <FrameLayout
     android:layout_width="match_parent"

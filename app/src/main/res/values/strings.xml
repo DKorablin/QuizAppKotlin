@@ -7,6 +7,7 @@
   <string name="title_tests">Тесты</string>
   <string name="title_managed_tests">Ведение тестов</string>
   <string name="title_test">Тест</string>
+  <string name="title_test_import">Импорт из файла</string>
   <string name="title_questions">Вопросы</string>
   <string name="title_question">Вопрос</string>
   <string name="title_languages">Языки</string>
@@ -141,6 +142,20 @@
 
   <string name="test_questions">Вопросы теста</string>
   <string name="test_questions_note">Вопросы можно добавить после сохранения теста</string>
+
+  <!-- Импорт теста из файла -->
+  <string name="import_help">Выберите файл теста в формате JSON. Перед импортом он будет проверен</string>
+  <string name="import_pick">Выбрать файл</string>
+  <string name="import_pick_other">Выбрать другой файл</string>
+  <string name="import_question_count">Вопросов: %1$d</string>
+  <string name="import_note_new">Тест будет добавлен как черновик. Студенты увидят его после публикации</string>
+  <string name="import_note_replace">Тест с таким идентификатором уже есть: «%1$s». Его настройки и вопросы будут заменены, тема, статус и обложка останутся прежними</string>
+  <string name="import_confirm">Импортировать</string>
+  <string name="import_replace">Заменить тест</string>
+  <string name="import_invalid">Файл с ошибкой, импортировать его нельзя.\n%1$s</string>
+  <string name="import_foreign">Тест с таким идентификатором принадлежит другому автору. Чтобы добавить копию, измените в файле поле "id"</string>
+  <string name="import_done_new">Тест импортирован как черновик</string>
+  <string name="import_done_replaced">Тест обновлён из файла</string>
 
   <!-- Вопросы теста -->
   <string name="questions_empty">Вопросов пока нет</string>

@@ -47,7 +47,15 @@
     <action
       android:id="@+id/action_managed_to_edit"
       app:destination="@id/testEditFragment" />
+    <action
+      android:id="@+id/action_managed_to_import"
+      app:destination="@id/testImportFragment" />
   </fragment>
+
+  <fragment
+    android:id="@+id/testImportFragment"
+    android:name="com.dkorablin.quizapp.ui.manage.TestImportFragment"
+    android:label="@string/title_test_import" />
 
   <fragment
     android:id="@+id/testEditFragment"

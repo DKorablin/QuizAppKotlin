@@ -26,6 +26,7 @@ import com.dkorablin.quizapp.databinding.FragmentTestEditBinding
 import com.dkorablin.quizapp.ui.common.failureMessage
 import com.dkorablin.quizapp.ui.common.showText
 import com.dkorablin.quizapp.ui.common.toPublishMessage
+import com.dkorablin.quizapp.ui.common.topicTitles
 import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import kotlinx.coroutines.launch
@@ -123,17 +124,10 @@ class TestEditFragment : Fragment() {
     }.joinToString("\n")
 
     private fun renderTopics(topics: List<TopicDetails>, selectedId: Long?) {
-        val names = topics.map { topic -> topicTitle(topic, topics) }
+        val names = requireContext().topicTitles(topics)
         if (binding.etTopic.adapter?.count != names.size) binding.etTopic.setSimpleItems(names.toTypedArray())
         // Без фильтрации, иначе в раскрытом списке осталась бы только выбранная строка.
         binding.etTopic.setText(names.getOrNull(topics.indexOfFirst { it.topic.id == selectedId }).orEmpty(), false)
-    }
-
-    /** Одинаковые названия бывают у тем разных языков, тогда к названию добавляется язык. */
-    private fun topicTitle(item: TopicDetails, all: List<TopicDetails>): String {
-        val name = item.topic.name
-        if (all.count { it.topic.name == name } == 1) return name
-        return getString(R.string.test_topic_with_language, name, item.languageName ?: getString(R.string.topic_no_language))
     }
 
     private fun handlePhotoEvent(event: PhotoEvent) {

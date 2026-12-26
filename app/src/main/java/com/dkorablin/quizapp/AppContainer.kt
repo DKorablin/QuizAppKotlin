@@ -15,16 +15,19 @@ import com.dkorablin.quizapp.core.time.Clock
 import com.dkorablin.quizapp.data.AssetTestSource
 import com.dkorablin.quizapp.data.CoverStorage
 import com.dkorablin.quizapp.data.FileCoverStorage
+import com.dkorablin.quizapp.data.UriTestSource
 import com.dkorablin.quizapp.data.db.AppDatabase
 import com.dkorablin.quizapp.data.repository.BundledTestsLoader
 import com.dkorablin.quizapp.data.repository.LanguageRepository
 import com.dkorablin.quizapp.data.repository.QuestionRepository
 import com.dkorablin.quizapp.data.repository.RoomLanguageRepository
 import com.dkorablin.quizapp.data.repository.RoomQuestionRepository
+import com.dkorablin.quizapp.data.repository.RoomTestImportRepository
 import com.dkorablin.quizapp.data.repository.RoomTestManagementRepository
 import com.dkorablin.quizapp.data.repository.RoomTestRepository
 import com.dkorablin.quizapp.data.repository.RoomTopicRepository
 import com.dkorablin.quizapp.data.repository.RoomUserRepository
+import com.dkorablin.quizapp.data.repository.TestImportRepository
 import com.dkorablin.quizapp.data.repository.TestImporter
 import com.dkorablin.quizapp.data.repository.TestManagementRepository
 import com.dkorablin.quizapp.data.repository.TestRepository
@@ -57,6 +60,11 @@ class AppContainer(application: Application) {
     /** Ведение тестов преподавателем. */
     val testManagementRepository: TestManagementRepository by lazy {
         RoomTestManagementRepository(database, coverStorage) { sessionHolder.user.value }
+    }
+
+    /** Импорт теста из файла, выбранного пользователем. */
+    val testImportRepository: TestImportRepository by lazy {
+        RoomTestImportRepository(database, testImporter, { UriTestSource(application.contentResolver, it) }) { sessionHolder.user.value }
     }
 
     /** Файлы обложек. Папки приложения определяются при первом обращении. */
