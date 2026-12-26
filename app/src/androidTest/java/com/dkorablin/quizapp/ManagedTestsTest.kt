@@ -18,6 +18,7 @@ import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
 import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.hasSibling
+import androidx.test.espresso.matcher.ViewMatchers.isChecked
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -28,6 +29,7 @@ import com.dkorablin.quizapp.ui.MainActivity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.hamcrest.CoreMatchers.allOf
+import org.hamcrest.CoreMatchers.containsString
 import org.hamcrest.CoreMatchers.not
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -160,6 +162,68 @@ class ManagedTestsTest {
         waitFor(withText("1. Второй"))
         val types = runBlocking { database.questionDao().getByTest(testId) }.map { it.type.code }
         assertEquals(listOf(QuestionTypeCode.CHECK_BOX, QuestionTypeCode.TEXT_BOX), types)
+    }
+
+    /** Сценарий готовности этапа: тест с тремя типами вопросов публикуется, и студент проходит его до результата. */
+    @Test
+    fun teacherPublishesTestAndStudentPassesIt() {
+        loginAs("teacher")
+        waitFor(withText(KOTLIN_TEST))
+        addDraft()
+        onView(withId(R.id.btnManage)).perform(click())
+        waitForStatus(DRAFT, R.string.status_draft)
+        onView(withText(DRAFT)).perform(click())
+        waitFor(allOf(withId(R.id.etTitle), withText(DRAFT)))
+        onView(withId(R.id.swPublished)).perform(scrollTo(), click())
+        onView(withId(R.id.btnSave)).perform(scrollTo(), click())
+        val countError = scenario.getString(R.string.test_publish_question_count, "1..1000")
+        waitFor(allOf(withId(R.id.tvPublishErrors), withText(containsString(countError))))
+
+        onView(withId(R.id.btnQuestions)).perform(scrollTo(), click())
+        waitFor(withText(R.string.questions_empty))
+        addQuestion(R.string.question_type_radio, "Первый", "Да" to true, "Нет" to false)
+        waitFor(withText("1. Первый"))
+        addQuestion(R.string.question_type_check, "Второй", "А" to true, "Б" to true, "В" to false)
+        waitFor(withText("2. Второй"))
+        addQuestion(R.string.question_type_text, "Третий", "val" to null)
+        waitFor(withText("3. Третий"))
+        pressBack()
+        // Форма помнит, что тест собирались опубликовать.
+        waitFor(withId(R.id.etTopic))
+        onView(withId(R.id.swPublished)).perform(scrollTo()).check(matches(isChecked()))
+        onView(withId(R.id.btnSave)).perform(scrollTo(), click())
+        waitForStatus(DRAFT, R.string.status_published)
+        pressBack()
+        waitFor(withId(R.id.rvTests))
+        logoutFromMenu()
+
+        loginAs("student")
+        waitFor(withText(KOTLIN_TEST))
+        openTest(DRAFT)
+        onView(withText(R.string.start_confirm)).perform(click())
+        waitFor(withText("Да"))
+        onView(withText("Да")).perform(click())
+        onView(withId(R.id.btnNext)).perform(click())
+        listOf("А", "Б").forEach { onView(withText(it)).perform(click()) }
+        onView(withId(R.id.btnNext)).perform(click())
+        onView(withId(R.id.etAnswer)).perform(replaceText("VAL"), closeSoftKeyboard())
+        onView(withId(R.id.btnFinishTest)).perform(click())
+        onView(withText(R.string.finish_confirm)).perform(click())
+        waitFor(withText(R.string.result_passed))
+    }
+
+    private fun ActivityScenario<MainActivity>.getString(@StringRes id: Int, vararg args: Any): String {
+        var text = ""
+        onActivity { text = it.getString(id, *args) }
+        return text
+    }
+
+    private fun addQuestion(@StringRes type: Int, text: String, vararg answers: Pair<String, Boolean?>) {
+        openNewQuestion()
+        selectType(type)
+        onView(withId(R.id.etText)).perform(scrollTo(), replaceText(text), closeSoftKeyboard())
+        answers.forEach { (answer, isCorrect) -> addAnswer(answer, isCorrect) }
+        onView(withId(R.id.btnSave)).perform(scrollTo(), click())
     }
 
     private fun openNewQuestion() {

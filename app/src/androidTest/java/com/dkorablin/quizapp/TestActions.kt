@@ -2,6 +2,7 @@ package com.dkorablin.quizapp
 
 import android.view.View
 import androidx.annotation.IdRes
+import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
@@ -9,6 +10,8 @@ import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.contrib.DrawerActions
+import androidx.test.espresso.contrib.RecyclerViewActions
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
@@ -43,6 +46,20 @@ fun submitLogin(login: String, password: String) {
 fun loginAs(login: String, password: String = login) {
     submitLogin(login, password)
     waitFor(withId(R.id.rvTests))
+}
+
+/** Выходит из учётной записи через боковое меню; открыт должен быть экран верхнего уровня. */
+fun logoutFromMenu() {
+    onView(withId(R.id.drawerLayout)).perform(DrawerActions.open())
+    onView(allOf(withText(R.string.menu_logout), isDescendantOfA(withId(R.id.navigationView)))).perform(click())
+    waitFor(withId(R.id.etLogin))
+}
+
+/** Нажимает карточку теста [title] в списке для прохождения. */
+fun openTest(title: String) {
+    // Нажатие по центру карточки попало бы в описание (оно разворачивается), поэтому нажимаем на название.
+    onView(withId(R.id.rvTests)).perform(RecyclerViewActions.scrollTo<ViewHolder>(hasDescendant(withText(title))))
+    onView(withText(title)).perform(click())
 }
 
 /** Входит под преподавателем и открывает справочник, карточка которого имеет идентификатор [cardId]. */

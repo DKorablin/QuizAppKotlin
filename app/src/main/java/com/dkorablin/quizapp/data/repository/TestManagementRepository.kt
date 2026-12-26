@@ -3,6 +3,7 @@ package com.dkorablin.quizapp.data.repository
 import androidx.room.withTransaction
 import com.dkorablin.quizapp.auth.AccessPolicy
 import com.dkorablin.quizapp.auth.CurrentUser
+import com.dkorablin.quizapp.core.parsing.TestFormatError
 import com.dkorablin.quizapp.data.db.AppDatabase
 import com.dkorablin.quizapp.data.db.dao.TestSummary
 import com.dkorablin.quizapp.data.db.entity.TestEntity
@@ -11,7 +12,11 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Настройки теста, которые задаёт преподаватель. */
+/**
+ * Настройки теста, которые задаёт преподаватель.
+ *
+ * @property status опубликованный тест виден студентам, поэтому перед сохранением он проверяется.
+ */
 data class TestSettings(
     val topicId: Long,
     val title: String,
@@ -20,8 +25,16 @@ data class TestSettings(
     val passPercent: Int,
     val shuffleQuestions: Boolean,
     val shuffleOptions: Boolean,
-    val showCorrectAnswers: Boolean
+    val showCorrectAnswers: Boolean,
+    val status: TestStatus
 )
+
+/**
+ * Итог сохранения теста.
+ *
+ * @property errors что нужно исправить, чтобы опубликовать тест; заполнено только при [ChangeResult.INVALID].
+ */
+data class TestSaveResult(val result: ChangeResult, val errors: List<TestFormatError> = emptyList())
 
 /** Ведение тестов: в отличие от [TestRepository] показывает и черновики. */
 interface TestManagementRepository {
@@ -34,9 +47,10 @@ interface TestManagementRepository {
     /**
      * Создаёт тест (идентификатор 0) или меняет настройки существующего.
      *
-     * Новый тест становится черновиком текущего пользователя. У существующего вопросы, автор и статус не меняются.
+     * Автором нового теста становится текущий пользователь. У существующего вопросы и автор не меняются.
+     * Тест со статусом [TestStatus.PUBLISHED] сначала проверяется. Если он не прошёл проверку, в базе ничего не меняется.
      */
-    suspend fun save(id: Long, settings: TestSettings): ChangeResult
+    suspend fun save(id: Long, settings: TestSettings): TestSaveResult
 
     /** Удаляет тест вместе с вопросами. Попытки остаются, но теряют ссылку на тест. */
     suspend fun delete(id: Long): ChangeResult
@@ -53,6 +67,8 @@ class RoomTestManagementRepository(
     private val now: () -> Long = System::currentTimeMillis,
     private val currentUser: () -> CurrentUser?
 ) : TestManagementRepository {
+    private val validator = PublicationValidator()
+
     override fun observeEditable(): Flow<List<TestSummary>> = db.testDao().observeList().map { tests ->
         val user = currentUser()
         tests.filter { AccessPolicy.canEditTest(user, it.test.authorId) }
@@ -61,21 +77,30 @@ class RoomTestManagementRepository(
     override suspend fun find(id: Long): TestEntity? =
         db.testDao().findById(id)?.takeIf { AccessPolicy.canEditTest(currentUser(), it.authorId) }
 
-    override suspend fun save(id: Long, settings: TestSettings): ChangeResult {
+    override suspend fun save(id: Long, settings: TestSettings): TestSaveResult {
         val user = currentUser()
-        if (user == null || !AccessPolicy.canCreateTests(user)) return ChangeResult.DENIED
-        if (id == 0L) {
-            db.testDao().insert(newTest(user.id, settings))
-            return ChangeResult.DONE
-        }
+        if (user == null || !AccessPolicy.canCreateTests(user)) return TestSaveResult(ChangeResult.DENIED)
+        // Проверка и запись идут в одной транзакции, чтобы вопросы между ними не изменились.
         return db.withTransaction {
-            val test = db.testDao().findById(id)
+            val old = if (id == 0L) null else db.testDao().findById(id)
             when {
-                test == null -> ChangeResult.NOT_FOUND
-                !AccessPolicy.canEditTest(user, test.authorId) -> ChangeResult.DENIED
-                else -> ChangeResult.DONE.also { db.testDao().update(test.with(settings)) }
+                id == 0L -> write(newTest(user.id, settings))
+                old == null -> TestSaveResult(ChangeResult.NOT_FOUND)
+                !AccessPolicy.canEditTest(user, old.authorId) -> TestSaveResult(ChangeResult.DENIED)
+                else -> write(old.with(settings))
             }
         }
+    }
+
+    private suspend fun write(test: TestEntity): TestSaveResult {
+        val errors = if (test.status == TestStatus.PUBLISHED) {
+            validator.findErrors(test.toQuizTest(db.questionDao().getByTest(test.id)))
+        } else {
+            emptyList()
+        }
+        if (errors.isNotEmpty()) return TestSaveResult(ChangeResult.INVALID, errors)
+        if (test.id == 0L) db.testDao().insert(test) else db.testDao().update(test)
+        return TestSaveResult(ChangeResult.DONE)
     }
 
     private fun newTest(authorId: Long, settings: TestSettings): TestEntity {
@@ -92,7 +117,7 @@ class RoomTestManagementRepository(
             shuffleQuestions = settings.shuffleQuestions,
             shuffleOptions = settings.shuffleOptions,
             showCorrectAnswers = settings.showCorrectAnswers,
-            status = TestStatus.DRAFT,
+            status = settings.status,
             createdAt = timestamp,
             updatedAt = timestamp
         )
@@ -107,6 +132,7 @@ class RoomTestManagementRepository(
         shuffleQuestions = settings.shuffleQuestions,
         shuffleOptions = settings.shuffleOptions,
         showCorrectAnswers = settings.showCorrectAnswers,
+        status = settings.status,
         updatedAt = now()
     )
 

@@ -2,7 +2,6 @@ package com.dkorablin.quizapp
 
 import android.content.pm.ActivityInfo
 import androidx.navigation.fragment.NavHostFragment
-import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
@@ -11,8 +10,6 @@ import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.contrib.RecyclerViewActions
-import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isChecked
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -140,14 +137,6 @@ class QuizFlowTest {
         onView(withText(R.string.start_confirm)).perform(click())
         waitFor(withId(R.id.viewPager))
         onView(withId(R.id.viewPager)).check(matches(isDisplayed()))
-    }
-
-    private fun openTest(title: String) {
-        // Нажатие по центру карточки попало бы в описание (оно разворачивается), поэтому нажимаем на название.
-        onView(withId(R.id.rvTests)).perform(
-            RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText(title)))
-        )
-        onView(withText(title)).perform(click())
     }
 
     private fun shortTest() = QuizTest(

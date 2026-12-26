@@ -1,5 +1,7 @@
 package com.dkorablin.quizapp.ui.manage
 
+import com.dkorablin.quizapp.core.parsing.ErrorKind
+import com.dkorablin.quizapp.core.parsing.TestFormatError
 import com.dkorablin.quizapp.data.db.dao.TestSummary
 import com.dkorablin.quizapp.data.db.dao.TopicDetails
 import com.dkorablin.quizapp.data.db.entity.TestEntity
@@ -7,6 +9,7 @@ import com.dkorablin.quizapp.data.db.entity.TestStatus
 import com.dkorablin.quizapp.data.db.entity.TopicEntity
 import com.dkorablin.quizapp.data.repository.ChangeResult
 import com.dkorablin.quizapp.data.repository.TestManagementRepository
+import com.dkorablin.quizapp.data.repository.TestSaveResult
 import com.dkorablin.quizapp.data.repository.TestSettings
 import com.dkorablin.quizapp.data.repository.TopicRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -37,15 +40,16 @@ class TestEditViewModelTest {
 
     private class FakeTests : TestManagementRepository {
         val saved = mutableListOf<Pair<Long, TestSettings>>()
+        var errors = emptyList<TestFormatError>()
         var answer: suspend () -> ChangeResult = { ChangeResult.DONE }
 
         override fun observeEditable(): Flow<List<TestSummary>> = emptyFlow()
 
         override suspend fun find(id: Long): TestEntity? = TEST.takeIf { it.id == id }
 
-        override suspend fun save(id: Long, settings: TestSettings): ChangeResult {
+        override suspend fun save(id: Long, settings: TestSettings): TestSaveResult {
             saved += id to settings
-            return answer()
+            return TestSaveResult(answer(), errors)
         }
 
         override suspend fun delete(id: Long): ChangeResult = ChangeResult.DONE
@@ -85,7 +89,8 @@ class TestEditViewModelTest {
                 passPercent = 60,
                 shuffleQuestions = false,
                 shuffleOptions = true,
-                showCorrectAnswers = true
+                showCorrectAnswers = true,
+                status = TestStatus.DRAFT
             ),
             tests.saved.single()
         )
@@ -154,6 +159,40 @@ class TestEditViewModelTest {
         answer.complete(ChangeResult.DENIED)
         assertEquals(ChangeResult.DENIED, viewModel.results.first())
         assertFalse(viewModel.state.value.isBusy)
+    }
+
+    @Test
+    fun `статус читается из теста и сохраняется вместе с формой`() {
+        val viewModel = open(TEST.id)
+        assertTrue(viewModel.state.value.form.isPublished)
+        viewModel.save()
+        viewModel.setPublished(false)
+        viewModel.save()
+        assertEquals(listOf(TestStatus.PUBLISHED, TestStatus.DRAFT), tests.saved.map { it.second.status })
+    }
+
+    @Test
+    fun `ошибки публикации остаются в форме до успешного сохранения или возврата в черновик`() = runTest(dispatcher) {
+        val errors = listOf(TestFormatError(ErrorKind.NO_CORRECT_OPTION, question = 2))
+        tests.errors = errors
+        tests.answer = { ChangeResult.INVALID }
+        val viewModel = open(TEST.id)
+        viewModel.save()
+        assertEquals(ChangeResult.INVALID, viewModel.results.first())
+        viewModel.edit { copy(title = "Новое название") }
+        assertEquals(errors, viewModel.state.value.publishErrors)
+        assertFalse(viewModel.state.value.isBusy)
+
+        viewModel.setPublished(false)
+        assertTrue(viewModel.state.value.publishErrors.isEmpty())
+
+        viewModel.setPublished(true)
+        viewModel.save()
+        assertEquals(errors, viewModel.state.value.publishErrors)
+        tests.errors = emptyList()
+        tests.answer = { ChangeResult.DONE }
+        viewModel.save()
+        assertTrue(viewModel.state.value.publishErrors.isEmpty())
     }
 
     private fun open(id: Long) = TestEditViewModel(tests, topics, id)

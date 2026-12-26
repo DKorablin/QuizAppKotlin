@@ -7,8 +7,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.dkorablin.quizapp.appContainer
+import com.dkorablin.quizapp.core.parsing.TestFormatError
 import com.dkorablin.quizapp.data.db.dao.TopicDetails
 import com.dkorablin.quizapp.data.db.entity.TestEntity
+import com.dkorablin.quizapp.data.db.entity.TestStatus
 import com.dkorablin.quizapp.data.repository.ChangeResult
 import com.dkorablin.quizapp.data.repository.TestManagementRepository
 import com.dkorablin.quizapp.data.repository.TestSettings
@@ -49,7 +51,8 @@ data class TestForm(
     val passPercent: String = "60",
     val shuffleQuestions: Boolean = false,
     val shuffleOptions: Boolean = false,
-    val showCorrectAnswers: Boolean = true
+    val showCorrectAnswers: Boolean = true,
+    val isPublished: Boolean = false
 ) {
     /** Все неверно заполненные поля. Границы те же, что у формата JSON. */
     fun findErrors(): Set<TestFormError> = buildSet {
@@ -73,12 +76,14 @@ data class TestForm(
  *
  * @property topics темы для выбора.
  * @property showErrors была попытка сохранить форму с ошибками: с этого момента они видны и исчезают по мере исправления.
+ * @property publishErrors причины, по которым тест не удалось опубликовать при последнем сохранении.
  * @property isBusy форма читается или сохраняется, кнопка недоступна.
  */
 data class TestEditState(
     val form: TestForm = TestForm(),
     val topics: List<TopicDetails> = emptyList(),
     val showErrors: Boolean = false,
+    val publishErrors: List<TestFormatError> = emptyList(),
     val isBusy: Boolean = true
 ) {
     /** Ошибки, которые нужно показать. */
@@ -112,6 +117,11 @@ class TestEditViewModel(private val tests: TestManagementRepository, private val
     /** Изменяет значения формы. */
     fun edit(change: TestForm.() -> TestForm) = _state.update { it.copy(form = it.form.change()) }
 
+    /** Меняет статус. У черновика ошибки публикации не показываются. */
+    fun setPublished(isPublished: Boolean) = _state.update {
+        it.copy(form = it.form.copy(isPublished = isPublished), publishErrors = if (isPublished) it.publishErrors else emptyList())
+    }
+
     /** Проверяет и сохраняет тест. */
     fun save() {
         val state = _state.value
@@ -123,8 +133,9 @@ class TestEditViewModel(private val tests: TestManagementRepository, private val
         }
         _state.update { it.copy(isBusy = true) }
         viewModelScope.launch {
-            val result = safeChange { tests.save(testId, settings) }
-            _state.update { it.copy(isBusy = false) }
+            var errors = emptyList<TestFormatError>()
+            val result = safeChange { tests.save(testId, settings).also { errors = it.errors }.result }
+            _state.update { it.copy(isBusy = false, publishErrors = errors) }
             _results.send(result)
         }
     }
@@ -139,7 +150,8 @@ class TestEditViewModel(private val tests: TestManagementRepository, private val
             passPercent = passPercent.toInt(),
             shuffleQuestions = shuffleQuestions,
             shuffleOptions = shuffleOptions,
-            showCorrectAnswers = showCorrectAnswers
+            showCorrectAnswers = showCorrectAnswers,
+            status = if (isPublished) TestStatus.PUBLISHED else TestStatus.DRAFT
         )
     }
 
@@ -177,7 +189,8 @@ class TestEditViewModel(private val tests: TestManagementRepository, private val
         passPercent = passPercent.toString(),
         shuffleQuestions = shuffleQuestions,
         shuffleOptions = shuffleOptions,
-        showCorrectAnswers = showCorrectAnswers
+        showCorrectAnswers = showCorrectAnswers,
+        isPublished = status == TestStatus.PUBLISHED
     )
 
     companion object {

@@ -1,5 +1,6 @@
 package com.dkorablin.quizapp.ui.manage
 
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,15 +15,17 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.dkorablin.quizapp.R
+import com.dkorablin.quizapp.core.parsing.TestFormatError
 import com.dkorablin.quizapp.data.db.dao.TopicDetails
 import com.dkorablin.quizapp.data.repository.ChangeResult
 import com.dkorablin.quizapp.databinding.FragmentTestEditBinding
 import com.dkorablin.quizapp.ui.common.failureMessage
 import com.dkorablin.quizapp.ui.common.showText
+import com.dkorablin.quizapp.ui.common.toPublishMessage
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
-/** Форма теста: тема, название, описание, время, проходной балл, правила показа и переход к вопросам. */
+/** Форма теста: тема, название, описание, время, проходной балл, правила показа, статус и переход к вопросам. */
 class TestEditFragment : Fragment() {
     private var _binding: FragmentTestEditBinding? = null
     private val binding get() = checkNotNull(_binding)
@@ -46,7 +49,10 @@ class TestEditFragment : Fragment() {
         binding.swShuffleQuestions.setOnCheckedChangeListener { _, isChecked -> viewModel.edit { copy(shuffleQuestions = isChecked) } }
         binding.swShuffleOptions.setOnCheckedChangeListener { _, isChecked -> viewModel.edit { copy(shuffleOptions = isChecked) } }
         binding.swShowCorrect.setOnCheckedChangeListener { _, isChecked -> viewModel.edit { copy(showCorrectAnswers = isChecked) } }
+        binding.swPublished.setOnCheckedChangeListener { _, isChecked -> viewModel.setPublished(isChecked) }
         binding.btnSave.setOnClickListener { viewModel.save() }
+        // Без вопросов тест не опубликовать, а добавить их можно только к сохранённому тесту.
+        binding.swPublished.isVisible = !viewModel.isNew
         binding.btnQuestions.isVisible = !viewModel.isNew
         binding.tvQuestionsNote.isVisible = viewModel.isNew
         binding.btnQuestions.setOnClickListener {
@@ -71,7 +77,10 @@ class TestEditFragment : Fragment() {
         binding.swShuffleQuestions.isChecked = form.shuffleQuestions
         binding.swShuffleOptions.isChecked = form.shuffleOptions
         binding.swShowCorrect.isChecked = form.showCorrectAnswers
+        binding.swPublished.isChecked = form.isPublished
         renderErrors(state.errors)
+        binding.tvPublishErrors.isVisible = state.publishErrors.isNotEmpty()
+        binding.tvPublishErrors.text = publishErrorsText(state.publishErrors)
         binding.btnSave.isEnabled = !state.isBusy
     }
 
@@ -84,6 +93,13 @@ class TestEditFragment : Fragment() {
         binding.tilPassPercent.error =
             getString(R.string.test_error_range, percent.first, percent.last).takeIf { TestFormError.PASS_PERCENT in errors }
     }
+
+    /** Список ошибок по строкам. Он ограничен, иначе в большом тесте кнопка "Сохранить" ушла бы далеко вниз. */
+    private fun publishErrorsText(errors: List<TestFormatError>): String = buildList {
+        add(getString(R.string.test_publish_errors))
+        errors.take(MAX_SHOWN_ERRORS).forEach { add(it.toPublishMessage(requireContext())) }
+        if (errors.size > MAX_SHOWN_ERRORS) add(getString(R.string.test_publish_more_errors, errors.size - MAX_SHOWN_ERRORS))
+    }.joinToString("\n")
 
     private fun renderTopics(topics: List<TopicDetails>, selectedId: Long?) {
         val names = topics.map { topic -> topicTitle(topic, topics) }
@@ -100,15 +116,26 @@ class TestEditFragment : Fragment() {
     }
 
     private fun handleResult(result: ChangeResult) {
-        if (result == ChangeResult.DONE) {
-            findNavController().popBackStack()
-        } else {
-            Snackbar.make(binding.root, result.failureMessage, Snackbar.LENGTH_LONG).show()
+        when (result) {
+            ChangeResult.DONE -> findNavController().popBackStack()
+            ChangeResult.INVALID -> scrollToPublishErrors()
+            else -> Snackbar.make(binding.root, result.failureMessage, Snackbar.LENGTH_LONG).show()
         }
+    }
+
+    /** Причины отказа показаны в форме: всплывающее сообщение закрыло бы кнопку перехода к вопросам. */
+    private fun scrollToPublishErrors() {
+        val errors = binding.tvPublishErrors
+        // Размер текста известен только после разметки.
+        errors.post { errors.requestRectangleOnScreen(Rect(0, 0, errors.width, errors.height)) }
     }
 
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
+    }
+
+    private companion object {
+        const val MAX_SHOWN_ERRORS = 10
     }
 }

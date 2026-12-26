@@ -124,6 +124,10 @@
   <string name="test_shuffle_questions">Перемешивать вопросы</string>
   <string name="test_shuffle_options">Перемешивать варианты ответа</string>
   <string name="test_show_correct">Показывать правильные ответы после теста</string>
+  <string name="test_published">Опубликован (виден студентам)</string>
+  <string name="test_publish_errors">Тест нельзя опубликовать, исправьте и сохраните снова:</string>
+  <string name="test_publish_more_errors">Ещё ошибок: %1$d</string>
+  <string name="test_publish_question_count">Недопустимое число вопросов, нужно %1$s</string>
   <string name="test_error_topic">Выберите тему</string>
   <string name="test_error_range">Введите число от %1$d до %2$d</string>
 

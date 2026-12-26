@@ -2,6 +2,7 @@ package com.dkorablin.quizapp.data.repository
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dkorablin.quizapp.auth.CurrentUser
+import com.dkorablin.quizapp.core.parsing.ErrorKind
 import com.dkorablin.quizapp.data.db.DatabaseRule
 import com.dkorablin.quizapp.data.db.entity.TestEntity
 import com.dkorablin.quizapp.data.db.entity.TestStatus
@@ -43,7 +44,8 @@ class RoomTestManagementRepositoryTest {
             passPercent = 80,
             shuffleQuestions = true,
             shuffleOptions = true,
-            showCorrectAnswers = false
+            showCorrectAnswers = false,
+            status = TestStatus.DRAFT
         )
         user = CurrentUser(author, "author", "Автор", UserRole.TEACHER)
     }
@@ -77,8 +79,8 @@ class RoomTestManagementRepositoryTest {
             user = it
             assertEquals(emptyList<Long>(), visibleIds())
             assertEquals(ChangeResult.DENIED, repository.delete(ownId))
-            assertEquals(ChangeResult.DENIED, repository.save(ownId, settings))
-            assertEquals(ChangeResult.DENIED, repository.save(0, settings))
+            assertEquals(ChangeResult.DENIED, repository.save(ownId, settings).result)
+            assertEquals(ChangeResult.DENIED, repository.save(0, settings).result)
             assertNull(repository.find(ownId))
         }
         assertEquals("own", rule.db.testDao().findById(ownId)?.title)
@@ -86,7 +88,7 @@ class RoomTestManagementRepositoryTest {
 
     @Test
     fun `новый тест становится черновиком текущего пользователя`(): Unit = runBlocking {
-        repeat(2) { assertEquals(ChangeResult.DONE, repository.save(0, settings)) }
+        repeat(2) { assertEquals(ChangeResult.DONE, repository.save(0, settings).result) }
         val created = repository.observeEditable().first().map { it.test }.filter { it.id != ownId }
         // Одинаковые названия допустимы: тесты различаются по ExternalId.
         assertEquals(2, created.map { it.externalId }.toSet().size)
@@ -98,18 +100,18 @@ class RoomTestManagementRepositoryTest {
     }
 
     @Test
-    fun `изменение настроек не трогает статус, автора и вопросы`(): Unit = runBlocking {
+    fun `изменение настроек не трогает автора и вопросы`(): Unit = runBlocking {
         user = ADMIN
         rule.addQuestion(foreignId)
         val before = checkNotNull(repository.find(foreignId))
-        assertEquals(ChangeResult.DONE, repository.save(foreignId, settings))
+        assertEquals(ChangeResult.DONE, repository.save(foreignId, settings).result)
 
         val after = checkNotNull(repository.find(foreignId))
         assertEquals(settings, after.settings())
         assertEquals(NOW, after.updatedAt)
         assertEquals(
-            listOf(before.externalId, before.authorId, before.status, before.createdAt),
-            listOf(after.externalId, after.authorId, after.status, after.createdAt)
+            listOf(before.externalId, before.authorId, before.createdAt),
+            listOf(after.externalId, after.authorId, after.createdAt)
         )
         assertEquals(1, rule.db.questionDao().getByTest(foreignId).size)
     }
@@ -117,10 +119,53 @@ class RoomTestManagementRepositoryTest {
     @Test
     fun `чужой и удалённый тест изменить нельзя`(): Unit = runBlocking {
         assertNull(repository.find(foreignId))
-        assertEquals(ChangeResult.DENIED, repository.save(foreignId, settings))
+        assertEquals(ChangeResult.DENIED, repository.save(foreignId, settings).result)
         assertEquals("foreign", rule.db.testDao().findById(foreignId)?.title)
-        assertEquals(ChangeResult.NOT_FOUND, repository.save(999, settings))
+        assertEquals(ChangeResult.NOT_FOUND, repository.save(999, settings).result)
     }
+
+    @Test
+    fun `верный тест публикуется и становится виден студентам, черновик скрыт`(): Unit = runBlocking {
+        assertEquals(TestSaveResult(ChangeResult.DONE), repository.save(ownId, settings.copy(status = TestStatus.PUBLISHED)))
+        assertEquals(setOf(ownId, foreignId), publishedIds())
+        assertEquals(ChangeResult.DONE, repository.save(ownId, settings).result)
+        assertEquals(setOf(foreignId), publishedIds())
+    }
+
+    @Test
+    fun `тест с ошибками не публикуется и не меняется, ошибки указывают номера вопросов`(): Unit = runBlocking {
+        val questions = rule.db.questionDao()
+        listOf(2, 3).forEach { rule.addQuestion(ownId, it) }
+        rule.db.optionDao().deleteByQuestion(questions.getByTest(ownId).first { it.question.position == 1 }.question.id)
+        questions.update(questions.getByTest(ownId).first { it.question.position == 3 }.question.copy(text = " "))
+
+        val saved = repository.save(ownId, settings.copy(status = TestStatus.PUBLISHED))
+        assertEquals(ChangeResult.INVALID, saved.result)
+        assertEquals(listOf(1 to ErrorKind.TOO_FEW_OPTIONS, 3 to ErrorKind.EMPTY_VALUE), saved.errors.map { it.question to it.kind })
+        val test = checkNotNull(repository.find(ownId))
+        assertEquals("own" to TestStatus.DRAFT, test.title to test.status)
+        // Черновик с теми же ошибками сохранить можно.
+        assertEquals(ChangeResult.DONE, repository.save(ownId, settings).result)
+    }
+
+    @Test
+    fun `тест без вопросов и новый тест опубликовать нельзя`(): Unit = runBlocking {
+        user = ADMIN
+        listOf(foreignId, 0L).forEach {
+            val saved = repository.save(it, settings.copy(status = TestStatus.PUBLISHED))
+            assertEquals(ChangeResult.INVALID, saved.result)
+            assertEquals(ErrorKind.OUT_OF_RANGE to "questions", saved.errors.single().let { error -> error.kind to error.field })
+        }
+        assertEquals(2, visibleIds().size)
+    }
+
+    @Test
+    fun `чужой тест нельзя опубликовать даже без ошибок`(): Unit = runBlocking {
+        rule.addQuestion(foreignId)
+        assertEquals(TestSaveResult(ChangeResult.DENIED), repository.save(foreignId, settings.copy(status = TestStatus.PUBLISHED)))
+    }
+
+    private suspend fun publishedIds() = rule.db.testDao().observeList(TestStatus.PUBLISHED).first().map { it.test.id }.toSet()
 
     private fun TestEntity.settings() = TestSettings(
         topicId,
@@ -130,7 +175,8 @@ class RoomTestManagementRepositoryTest {
         passPercent,
         shuffleQuestions,
         shuffleOptions,
-        showCorrectAnswers
+        showCorrectAnswers,
+        status
     )
 
     private suspend fun visibleIds() = repository.observeEditable().first().map { it.test.id }

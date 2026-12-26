@@ -5,6 +5,7 @@ import com.dkorablin.quizapp.data.db.entity.TestEntity
 import com.dkorablin.quizapp.data.db.entity.TestStatus
 import com.dkorablin.quizapp.data.repository.ChangeResult
 import com.dkorablin.quizapp.data.repository.TestManagementRepository
+import com.dkorablin.quizapp.data.repository.TestSaveResult
 import com.dkorablin.quizapp.data.repository.TestSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,7 +41,7 @@ class ManagedTestsViewModelTest {
 
         override suspend fun find(id: Long): TestEntity? = null
 
-        override suspend fun save(id: Long, settings: TestSettings): ChangeResult = ChangeResult.DONE
+        override suspend fun save(id: Long, settings: TestSettings): TestSaveResult = TestSaveResult(ChangeResult.DONE)
 
         override suspend fun delete(id: Long): ChangeResult {
             check(!deleteFails) { "база недоступна" }
