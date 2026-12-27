@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Вариант ответа в форме вопроса: нажатие открывает диалог, кнопка справа удаляет вариант. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:background="?attr/selectableItemBackground"
+  android:clickable="true"
+  android:focusable="true"
+  android:minHeight="@dimen/touch_target_min"
+  android:paddingVertical="@dimen/spacing_small">
+
+  <TextView
+    android:id="@+id/tvAnswer"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    app:layout_constraintBottom_toTopOf="@id/tvCorrect"
+    app:layout_constraintEnd_toStartOf="@id/btnDelete"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent"
+    app:layout_constraintVertical_chainStyle="packed"
+    tools:text="val" />
+
+  <TextView
+    android:id="@+id/tvCorrect"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:text="@string/option_correct"
+    android:textAppearance="?attr/textAppearanceLabelLarge"
+    android:textColor="?attr/colorPrimary"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toStartOf="@id/btnDelete"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/tvAnswer" />
+
+  <ImageButton
+    android:id="@+id/btnDelete"
+    android:layout_width="@dimen/touch_target_min"
+    android:layout_height="@dimen/touch_target_min"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_delete"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintTop_toTopOf="parent"
+    tools:ignore="ContentDescription" />
+</androidx.constraintlayout.widget.ConstraintLayout>

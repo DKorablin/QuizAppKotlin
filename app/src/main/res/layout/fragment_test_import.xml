@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Импорт теста из файла. Состояние хранит ViewModel, поэтому сохранение состояния поля темы отключено. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:fillViewport="true">
+
+  <androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/screen_padding">
+
+    <TextView
+      android:id="@+id/tvHelp"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:text="@string/import_help"
+      android:textAppearance="?attr/textAppearanceBodyMedium"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnPick"
+      style="?attr/materialButtonOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/import_pick"
+      app:icon="@drawable/ic_file"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tvHelp"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <TextView
+      android:id="@+id/tvError"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_large"
+      android:accessibilityLiveRegion="polite"
+      android:textAppearance="?attr/textAppearanceBodyLarge"
+      android:textColor="?attr/colorError"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/btnPick"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <TextView
+      android:id="@+id/tvTitle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_large"
+      android:textAppearance="?attr/textAppearanceTitleMedium"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tvError"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <TextView
+      android:id="@+id/tvDetails"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_small"
+      android:textAppearance="?attr/textAppearanceBodyMedium"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tvTitle"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <TextView
+      android:id="@+id/tvNote"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:textAppearance="?attr/textAppearanceBodyMedium"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tvDetails"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilTopic"
+      style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/title_topic"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tvNote"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.MaterialAutoCompleteTextView
+        android:id="@+id/etTopic"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="none"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnImport"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_large"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/import_confirm"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilTopic"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+  </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

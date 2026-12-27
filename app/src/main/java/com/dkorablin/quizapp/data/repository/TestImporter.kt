@@ -31,8 +31,15 @@ class TestImporter(private val db: AppDatabase, private val now: () -> Long = Sy
      * @param topicId тема нового теста.
      * @param authorId автор нового теста.
      * @param remote файл GitHub, из которого загружен тест, или `null` для других источников.
+     * @param newStatus статус нового теста.
      */
-    suspend fun import(test: QuizTest, topicId: Long, authorId: Long, remote: RemoteFile? = null): ImportResult = db.withTransaction {
+    suspend fun import(
+        test: QuizTest,
+        topicId: Long,
+        authorId: Long,
+        remote: RemoteFile? = null,
+        newStatus: TestStatus = TestStatus.PUBLISHED
+    ): ImportResult = db.withTransaction {
         val existing = db.testDao().findByExternalId(test.id)
         val timestamp = now()
         val base = existing ?: TestEntity(
@@ -47,7 +54,7 @@ class TestImporter(private val db: AppDatabase, private val now: () -> Long = Sy
             shuffleQuestions = test.shuffleQuestions,
             shuffleOptions = test.shuffleOptions,
             showCorrectAnswers = test.showCorrectAnswers,
-            status = TestStatus.PUBLISHED,
+            status = newStatus,
             createdAt = timestamp,
             updatedAt = timestamp
         )

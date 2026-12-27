@@ -50,3 +50,14 @@ fun TestFormatError.toMessage(context: Context): String {
     }
     return if (location != null) context.getString(R.string.error_location_format, location, reason) else reason
 }
+
+/**
+ * Текст ошибки публикации. Преподаватель не видит файла JSON, поэтому ошибка числа вопросов
+ * объясняется без имени поля.
+ */
+fun TestFormatError.toPublishMessage(context: Context): String {
+    val isQuestionCount = kind == ErrorKind.OUT_OF_RANGE && field == FIELD_QUESTIONS
+    return if (isQuestionCount) context.getString(R.string.test_publish_question_count, detail.orEmpty()) else toMessage(context)
+}
+
+private const val FIELD_QUESTIONS = "questions"

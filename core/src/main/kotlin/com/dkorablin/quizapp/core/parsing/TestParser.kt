@@ -6,6 +6,7 @@ import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Разбирает содержимое файла теста: проверяет размер и кодировку, читает JSON и передаёт дерево [TestValidator].
@@ -20,14 +21,18 @@ class TestParser(private val validator: TestValidator = TestValidator()) {
         if (bytes.size > MAX_FILE_BYTES) throw TestFormatException(TestFormatError(ErrorKind.FILE_TOO_LARGE))
 
         val text = decodeUtf8(bytes).removePrefix(BOM)
-        val root = try {
-            Json.parseToJsonElement(text)
-        } catch (e: SerializationException) {
-            throw TestFormatException(TestFormatError(ErrorKind.INVALID_JSON, detail = e.message))
-        } catch (e: IllegalArgumentException) {
-            throw TestFormatException(TestFormatError(ErrorKind.INVALID_JSON, detail = e.message))
-        }
-        return validator.validate(root)
+        return validator.validate(parseJson(text))
+    }
+
+    private fun parseJson(text: String): JsonElement = try {
+        Json.parseToJsonElement(text)
+    } catch (e: SerializationException) {
+        throw TestFormatException(TestFormatError(ErrorKind.INVALID_JSON, detail = e.message))
+    } catch (e: IllegalArgumentException) {
+        throw TestFormatException(TestFormatError(ErrorKind.INVALID_JSON, detail = e.message))
+    } catch (e: StackOverflowError) {
+        // Библиотека разбирает вложенные массивы рекурсией: испорченный файл не должен ронять приложение.
+        throw TestFormatException(TestFormatError(ErrorKind.INVALID_JSON, detail = e.message))
     }
 
     private fun decodeUtf8(bytes: ByteArray): String = try {

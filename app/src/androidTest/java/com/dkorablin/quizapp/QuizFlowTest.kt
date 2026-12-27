@@ -1,9 +1,7 @@
 package com.dkorablin.quizapp
 
 import android.content.pm.ActivityInfo
-import android.view.View
 import androidx.navigation.fragment.NavHostFragment
-import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
@@ -12,8 +10,6 @@ import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.contrib.RecyclerViewActions
-import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isChecked
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -24,7 +20,6 @@ import com.dkorablin.quizapp.core.model.QuizTest
 import com.dkorablin.quizapp.core.model.SingleChoice
 import com.dkorablin.quizapp.ui.MainActivity
 import org.hamcrest.CoreMatchers.allOf
-import org.hamcrest.Matcher
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -41,6 +36,7 @@ class QuizFlowTest {
     @Before
     fun setUp() {
         scenario = ActivityScenario.launch(MainActivity::class.java)
+        loginAs("student")
         // При первом запуске встроенные тесты загружаются в базу, список появляется не сразу.
         waitFor(withText(TEST_TITLE))
     }
@@ -143,23 +139,6 @@ class QuizFlowTest {
         onView(withId(R.id.viewPager)).check(matches(isDisplayed()))
     }
 
-    private fun openTest(title: String) {
-        // Нажатие по центру карточки попало бы в описание (оно разворачивается), поэтому нажимаем на название.
-        onView(withId(R.id.rvTests)).perform(
-            RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText(title)))
-        )
-        onView(withText(title)).perform(click())
-    }
-
-    private fun waitFor(matcher: Matcher<View>, timeoutMillis: Long = TIMEOUT_WAIT_MILLIS) {
-        val deadline = System.currentTimeMillis() + timeoutMillis
-        while (System.currentTimeMillis() < deadline) {
-            val found = runCatching { onView(matcher).check(matches(isDisplayed())) }.isSuccess
-            if (found) return
-            Thread.sleep(POLL_MILLIS)
-        }
-    }
-
     private fun shortTest() = QuizTest(
         id = "short",
         title = "Короткий тест",
@@ -175,7 +154,5 @@ class QuizFlowTest {
 
     private companion object {
         const val TEST_TITLE = "HTML: основы разметки"
-        const val TIMEOUT_WAIT_MILLIS = 8_000L
-        const val POLL_MILLIS = 250L
     }
 }

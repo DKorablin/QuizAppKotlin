@@ -1,10 +1,12 @@
 package com.dkorablin.quizapp.ui.list
 
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -13,13 +15,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.dkorablin.quizapp.R
+import com.dkorablin.quizapp.appContainer
 import com.dkorablin.quizapp.databinding.FragmentTestListBinding
 import com.dkorablin.quizapp.ui.common.ConfirmDialogFragment
 import com.dkorablin.quizapp.ui.common.formatDuration
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** Экран "Список тестов" (стартовый). */
+/** Экран "Список тестов": открывается после входа. */
 class TestListFragment : Fragment() {
     private var _binding: FragmentTestListBinding? = null
     private val binding get() = checkNotNull(_binding)
@@ -28,7 +32,8 @@ class TestListFragment : Fragment() {
 
     private val adapter = TestListAdapter(
         onStart = ::confirmStart,
-        onToggleDescription = { viewModel.toggleDescription(it.id) }
+        onToggleDescription = { viewModel.toggleDescription(it.id) },
+        loadCover = ::loadCover
     )
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -40,6 +45,8 @@ class TestListFragment : Fragment() {
         binding.rvTests.layoutManager = LinearLayoutManager(requireContext())
         binding.rvTests.adapter = adapter
         binding.btnRetry.setOnClickListener { viewModel.load() }
+        binding.btnManage.isVisible = viewModel.canManageTests
+        binding.btnManage.setOnClickListener { findNavController().navigate(R.id.action_tests_to_managed) }
 
         // Диалог подтверждения старта отвечает через Fragment Result API и переживает поворот.
         childFragmentManager.setFragmentResultListener(REQUEST_START, viewLifecycleOwner) { _, result ->
@@ -52,6 +59,11 @@ class TestListFragment : Fragment() {
                 launch { viewModel.events.collect(::handleEvent) }
             }
         }
+    }
+
+    private fun loadCover(path: String, onLoaded: (Bitmap?) -> Unit): Job = viewLifecycleOwner.lifecycleScope.launch {
+        val covers = appContainer.coverStorage
+        onLoaded(covers.load(covers.find(path), COVER_SIZE))
     }
 
     private fun render(state: TestListUiState) {
@@ -89,5 +101,8 @@ class TestListFragment : Fragment() {
     private companion object {
         const val REQUEST_START = "start_test"
         const val KEY_TEST_ID = "testId"
+
+        /** Размер обложки в карточке в пикселях. */
+        const val COVER_SIZE = 1024
     }
 }

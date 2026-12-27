@@ -37,6 +37,7 @@ class ReferenceDaosTest {
         assertEquals(1, languages.update(LanguageEntity(id, "Kotlin")))
         assertEquals("Kotlin", languages.findById(id)?.name)
         assertEquals(listOf("HTML", "Kotlin"), languages.observeAll().first().map { it.name })
+        assertEquals(languages.observeAll().first(), languages.getAll())
 
         assertEquals(1, languages.deleteById(id))
         assertNull(languages.findById(id))
@@ -58,6 +59,7 @@ class ReferenceDaosTest {
         val withoutLanguage = topics.insert(TopicEntity(languageId = null, name = "Основы"))
 
         assertEquals(withLanguage, topics.find(kotlin, "Основы")?.id)
+        assertEquals(listOf(withLanguage, withoutLanguage), topics.getAll().map { it.id })
         assertEquals(withoutLanguage, topics.find(null, "Основы")?.id)
         assertNull(topics.find(null, "Коллекции"))
         assertTrue(isRejected { topics.insert(TopicEntity(languageId = kotlin, name = "Основы")) })

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Форма вопроса. Значения полей хранит ViewModel, поэтому сохранение состояния полей отключено. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:fillViewport="true">
+
+  <androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/screen_padding">
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilType"
+      style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:hint="@string/question_hint_type"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.MaterialAutoCompleteTextView
+        android:id="@+id/etType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="none"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilText"
+      style="?attr/textInputOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/question_hint_text"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilType"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textCapSentences|textMultiLine"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+      android:id="@+id/tvAnswersTitle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_large"
+      android:textAppearance="?attr/textAppearanceTitleMedium"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilText"
+      app:layout_constraintWidth_max="@dimen/form_max_width"
+      tools:text="@string/options_title" />
+
+    <androidx.recyclerview.widget.RecyclerView
+      android:id="@+id/rvAnswers"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:nestedScrollingEnabled="false"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tvAnswersTitle"
+      app:layout_constraintWidth_max="@dimen/form_max_width"
+      tools:itemCount="3"
+      tools:listitem="@layout/item_answer" />
+
+    <TextView
+      android:id="@+id/tvAnswersError"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_small"
+      android:textAppearance="?attr/textAppearanceBodySmall"
+      android:textColor="?attr/colorError"
+      android:visibility="gone"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/rvAnswers"
+      app:layout_constraintWidth_max="@dimen/form_max_width"
+      tools:text="@string/error_too_few_options"
+      tools:visibility="visible" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnAddAnswer"
+      style="?attr/materialButtonOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_small"
+      android:minHeight="@dimen/touch_target_min"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tvAnswersError"
+      app:layout_constraintWidth_max="@dimen/form_max_width"
+      app:icon="@drawable/ic_add"
+      tools:text="@string/option_add" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+      android:id="@+id/swCaseSensitive"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:minHeight="@dimen/touch_target_min"
+      android:saveEnabled="false"
+      android:text="@string/question_case_sensitive"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/btnAddAnswer"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilPlaceholder"
+      style="?attr/textInputOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/question_hint_placeholder"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/swCaseSensitive"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etPlaceholder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textCapSentences"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Поля, которые есть только у вопроса со свободным вводом. -->
+    <androidx.constraintlayout.widget.Group
+      android:id="@+id/textBoxGroup"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:visibility="gone"
+      app:constraint_referenced_ids="swCaseSensitive,tilPlaceholder"
+      tools:visibility="visible" />
+
+    <com.google.android.material.textfield.TextInputLayout
+      android:id="@+id/tilExplanation"
+      style="?attr/textInputOutlinedStyle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_medium"
+      android:hint="@string/question_hint_explanation"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilPlaceholder"
+      app:layout_constraintWidth_max="@dimen/form_max_width">
+
+      <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etExplanation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textCapSentences|textMultiLine"
+        android:minHeight="@dimen/touch_target_min"
+        android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/btnSave"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/spacing_large"
+      android:minHeight="@dimen/touch_target_min"
+      android:text="@string/action_save"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/tilExplanation"
+      app:layout_constraintWidth_max="@dimen/form_max_width" />
+  </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

@@ -32,7 +32,8 @@ class BundledTestsLoader(
         withContext(ioDispatcher) {
             if (!preferences.getBoolean(KEY_LOADED, false)) {
                 load()
-                preferences.edit { putBoolean(KEY_LOADED, true) }
+                // Отметка раньше данных опасна: после сбоя питания список тестов остался бы пустым навсегда.
+                if (flushToDisk()) preferences.edit { putBoolean(KEY_LOADED, true) }
             }
         }
     }
@@ -45,6 +46,13 @@ class BundledTestsLoader(
             tests.forEach { importer.import(it, TOPIC_IDS[it.id] ?: DEFAULT_TOPIC_ID, authorId) }
         }
     }
+
+    /**
+     * Переносит журнал WAL в файл базы: без этого последняя запись может пропасть при отключении питания.
+     * Возвращает `false`, если база занята; тогда загрузка повторится при следующем запуске.
+     */
+    private fun flushToDisk(): Boolean =
+        db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() && it.getInt(0) == 0 }
 
     private companion object {
         const val KEY_LOADED = "bundledTestsLoaded"

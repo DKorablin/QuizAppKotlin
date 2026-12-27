@@ -178,6 +178,11 @@ class TestParserTest {
     }
 
     @Test
+    fun `слишком глубокая вложенность считается ошибкой JSON`() {
+        listOf("[", "{\"a\":").forEach { assertEquals(ErrorKind.INVALID_JSON, errorOf(it.repeat(500_000)).kind) }
+    }
+
+    @Test
     fun `меньше двух вариантов`() {
         val questions = """[{"text":"Q","options":[{"text":"A","isCorrect":true}]}]"""
         assertEquals(ErrorKind.TOO_FEW_OPTIONS, errorOf(testJson(questions = questions)).kind)
